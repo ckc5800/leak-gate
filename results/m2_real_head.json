@@ -1,0 +1,269 @@
+{
+ "portfolio": {
+  "tracked": 51,
+  "path_pollution": 0,
+  "site": true,
+  "assets": 21,
+  "unreferenced_basename": 0,
+  "unreferenced_resolve": 0,
+  "content": {
+   "bytes": 9522957,
+   "plain_broad": {
+    "flagged_files": 4,
+    "ms": 3.4
+   },
+   "decode_broad": {
+    "flagged_files": 7,
+    "ms": 209.5
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 4.1
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 237.9
+   }
+  }
+ },
+ "portfolio-mcp": {
+  "tracked": 17,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 223792,
+   "plain_broad": {
+    "flagged_files": 7,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 7,
+    "ms": 0.7
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.6
+   }
+  }
+ },
+ "portfolio-rag-agent": {
+  "tracked": 213,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 49222093,
+   "plain_broad": {
+    "flagged_files": 100,
+    "ms": 2.5
+   },
+   "decode_broad": {
+    "flagged_files": 101,
+    "ms": 141.6
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 29.6
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 175.2
+   }
+  }
+ },
+ "rag-preprocess-bench": {
+  "tracked": 86,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 495846,
+   "plain_broad": {
+    "flagged_files": 21,
+    "ms": 0.4
+   },
+   "decode_broad": {
+    "flagged_files": 21,
+    "ms": 1.2
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.9
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 1.2
+   }
+  }
+ },
+ "visual-search": {
+  "tracked": 47,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 3012344,
+   "plain_broad": {
+    "flagged_files": 2,
+    "ms": 1.4
+   },
+   "decode_broad": {
+    "flagged_files": 2,
+    "ms": 20.0
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 1.8
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 20.1
+   }
+  }
+ },
+ "demand-forecast": {
+  "tracked": 32,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 227586,
+   "plain_broad": {
+    "flagged_files": 3,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 3,
+    "ms": 1.3
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.9
+   }
+  }
+ },
+ "replenish-agent": {
+  "tracked": 29,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 275433,
+   "plain_broad": {
+    "flagged_files": 17,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 17,
+    "ms": 0.4
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.3
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.6
+   }
+  }
+ },
+ "pdm-agent": {
+  "tracked": 89,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 344614,
+   "plain_broad": {
+    "flagged_files": 27,
+    "ms": 0.3
+   },
+   "decode_broad": {
+    "flagged_files": 27,
+    "ms": 1.0
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.4
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.9
+   }
+  }
+ },
+ "llm-bench": {
+  "tracked": 17,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 32920,
+   "plain_broad": {
+    "flagged_files": 1,
+    "ms": 0.0
+   },
+   "decode_broad": {
+    "flagged_files": 1,
+    "ms": 0.1
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.0
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   }
+  }
+ },
+ "session-rec": {
+  "tracked": 17,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 62595,
+   "plain_broad": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   }
+  }
+ },
+ "leak-gate": {
+  "tracked": 25,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 79019,
+   "plain_broad": {
+    "flagged_files": 3,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 3,
+    "ms": 0.3
+   },
+   "plain_strict": {
+    "flagged_files": 2,
+    "ms": 0.1
+   },
+   "decode_strict": {
+    "flagged_files": 2,
+    "ms": 0.3
+   }
+  }
+ }
+}

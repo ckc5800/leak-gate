@@ -11,8 +11,9 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from time import perf_counter
 
-from leakgate.rules import check_assets, check_paths
+from leakgate.rules import check_assets, check_content, check_paths
 from leakgate.rules.assets import ASSET_EXT, TEXT_EXT, is_site
 
 
@@ -33,10 +34,37 @@ def load(repo: Path, paths: list[str]) -> dict[str, bytes]:
     return files
 
 
+CONTENT_MODES = [(False, "broad"), (True, "broad"), (False, "strict"), (True, "strict")]
+
+
+def _mask(detail: str) -> str:
+    """'위치 a.b.c.d' 에서 IP 뒤 두 옥텟을 가린다(화면 출력용)."""
+    where, _, ip = detail.rpartition(" ")
+    parts = ip.split(".")
+    return f"{where} {'.'.join(parts[:2] + ['x'] * (len(parts) - 2))}" if len(parts) == 4 else detail
+
+
+def content_scan(repo: Path, paths: list[str]) -> dict:
+    """추적 파일 전체를 원본 바이트로 읽어 내용 규칙 네 조합을 돌린다. 거부 목록은 비워 둔다
+    (실제 고객사명은 M4 에서 저장소 밖 목록으로). 그래서 여기서 재는 것은 IP 축과 해제 비용이다."""
+    files = {p: (repo / p).read_bytes() for p in paths if (repo / p).is_file()}
+    row = {"bytes": sum(map(len, files.values()))}
+    for decode, ip in CONTENT_MODES:
+        key = f"{'decode' if decode else 'plain'}_{ip}"
+        t0 = perf_counter()
+        fs = check_content(files, list(files), (), decode=decode, ip=ip)
+        row[key] = {"flagged_files": len({f.path for f in fs}), "ms": round((perf_counter() - t0) * 1000, 1)}
+        if ip == "strict":
+            for f in fs:
+                print(f"[{repo.name}] 주소({key}) {_mask(f.detail)}")
+    return row
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("repos", nargs="+")
-    ap.add_argument("--out", default="results/m1_real_head.json")
+    ap.add_argument("--out", default="results/m2_real_head.json")
+    ap.add_argument("--content", action="store_true", help="내용 규칙(M2)도 돌린다")
     args = ap.parse_args()
 
     summary = {}
@@ -55,6 +83,8 @@ def main() -> int:
                 row[f"unreferenced_{mode}"] = len(fs)
                 for f in fs:
                     print(f"[{repo.name}] 미참조({mode}) {f.path}")
+        if args.content:
+            row["content"] = content_scan(repo, paths)
         summary[repo.name] = row
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     Path(args.out).write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
