@@ -1,4 +1,6 @@
-"""대조군 측정: python -m bench.run [--out results/m0_baselines.json]"""
+"""케이스 측정: python -m bench.run [--out results/m1.json]
+
+대조군과 현재 게이트 후보를 같은 케이스로 함께 돌린다."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +14,7 @@ from pathlib import Path
 
 from bench.cases import DENY, build_cases, fingerprint
 from bench.score import run, summarize
-from leakgate.baselines import BASELINES
+from leakgate.gate import DETECTORS
 from leakgate.case import CLASSES
 
 SHORT = {
@@ -26,7 +28,7 @@ SHORT = {
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="results/m0_baselines.json")
+    ap.add_argument("--out", default="results/m1.json")
     args = ap.parse_args()
 
     cases = build_cases()
@@ -40,7 +42,7 @@ def main() -> int:
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     results = {}
-    for name, det in BASELINES.items():
+    for name, det in DETECTORS.items():
         results[name] = summarize(run(cases, det, DENY))
 
     head = "| 탐지기 | 게이트 재현율 | 사유 일치 | 오탐 | " + " | ".join(SHORT[k] for k in CLASSES) + " |"
