@@ -1,0 +1,10 @@
+[project]
+name = "leak-gate"
+version = "0.0.1"
+description = "개인 저장소에서 실제로 난 유출 사고를 재현 케이스로 고정하고 커밋·CI·AI 에이전트 단계에서 막는 게이트"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

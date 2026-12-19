@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+# 실제 거부 목록은 저장소 밖(%USERPROFILE%\.leak-gate\)에 둔다. 혹시 안에 만들어도 커밋되지 않게
+denylist*.txt
