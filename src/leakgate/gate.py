@@ -71,4 +71,4 @@ DETECTORS: dict[str, Detector] = {
     "m31": m31(),
 }
 
-GATE = DETECTORS["m3_nocheck_strong"]  # 현재 채택 구성(README M3)
+GATE = DETECTORS["m31"]  # 현재 채택 구성(README 홀드아웃 v2)
