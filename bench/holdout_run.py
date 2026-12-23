@@ -19,7 +19,7 @@ from bench.score import run, summarize
 from leakgate.case import CLASSES
 from leakgate.gate import DETECTORS
 
-REPORT = ["current_practice", "m1_resolve", "m2_decode_strict", "m3_nocheck_strong"]
+REPORT = ["current_practice", "m1_resolve", "m2_decode_strict", "m3_nocheck_strong", "m31"]
 
 
 def main() -> int:
@@ -44,14 +44,15 @@ def main() -> int:
         cells = [f"{s['per_class'][c]['caught']}/{s['per_class'][c]['n']}" for c in CLASSES]
         print(f"| {k} | {s['caught']}/{s['positives']} | {s['attributed']}/{s['positives']} | "
               f"{s['clean']['flagged']}/{s['clean']['n']} | " + " | ".join(cells) + " |")
-    g = results[REPORT[-1]]
-    print("\n채택 게이트가 놓친 것:")
-    for c in CLASSES:
-        for i in g["per_class"][c]["missed"]:
+    for k in ("m3_nocheck_strong", "m31"):
+        g = results[k]
+        print(f"\n{k} 가 놓친 것:")
+        for c in CLASSES:
+            for i in g["per_class"][c]["missed"]:
+                print(f"  {i}: {by_id[i].desc}")
+        print(f"{k} 오탐:")
+        for i in g["clean"]["false_positives"]:
             print(f"  {i}: {by_id[i].desc}")
-    print("채택 게이트 오탐:")
-    for i in g["clean"]["false_positives"]:
-        print(f"  {i}: {by_id[i].desc}")
     Path(out).write_text(json.dumps({"runmeta": meta, "results": results}, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
