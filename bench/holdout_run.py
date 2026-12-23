@@ -1,0 +1,56 @@
+"""홀드아웃 측정: python -m bench.holdout_run [--out results/holdout_v1.json]
+
+bench/holdout.py 를 커밋(사전 등록)한 뒤에만 돌린다. 결과는 고치지 않고 그대로 남긴다."""
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+import subprocess
+import sys
+import zlib
+from datetime import datetime, timezone
+from pathlib import Path
+
+from bench.cases import fingerprint
+from bench.holdout import DENY, build_holdout
+from bench.score import run, summarize
+from leakgate.case import CLASSES
+from leakgate.gate import DETECTORS
+
+REPORT = ["current_practice", "m1_resolve", "m2_decode_strict", "m3_nocheck_strong"]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="results/holdout_v1.json")
+    args = ap.parse_args()
+    cases = build_holdout()
+    by_id = {c.id: c for c in cases}
+    reg = subprocess.run(["git", "log", "-1", "--format=%h", "--", "bench/holdout.py"],
+                         capture_output=True, text=True).stdout.strip()
+    meta = {"holdout_fingerprint": fingerprint(cases), "registered_in_commit": reg, "n_cases": len(cases),
+            "python": platform.python_version(), "zlib": zlib.ZLIB_RUNTIME_VERSION,
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    results = {k: summarize(run(cases, DETECTORS[k], DENY)) for k in REPORT}
+    print(f"홀드아웃 {meta['n_cases']}개, 지문 {meta['holdout_fingerprint']}, 등록 커밋 {reg}\n")
+    print("| 탐지기 | 게이트 재현율 | 사유 일치 | 오탐 | " + " | ".join(CLASSES) + " |")
+    print("|" + "---|" * (4 + len(CLASSES)))
+    for k, s in results.items():
+        cells = [f"{s['per_class'][c]['caught']}/{s['per_class'][c]['n']}" for c in CLASSES]
+        print(f"| {k} | {s['caught']}/{s['positives']} | {s['attributed']}/{s['positives']} | "
+              f"{s['clean']['flagged']}/{s['clean']['n']} | " + " | ".join(cells) + " |")
+    g = results[REPORT[-1]]
+    print("\n채택 게이트가 놓친 것:")
+    for c in CLASSES:
+        for i in g["per_class"][c]["missed"]:
+            print(f"  {i}: {by_id[i].desc}")
+    print("채택 게이트 오탐:")
+    for i in g["clean"]["false_positives"]:
+        print(f"  {i}: {by_id[i].desc}")
+    Path(args.out).write_text(json.dumps({"runmeta": meta, "results": results}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
