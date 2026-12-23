@@ -66,6 +66,15 @@ def content_scan(repo: Path, paths: list[str]) -> dict:
     t0 = perf_counter()
     fs = GATE(files, list(files), ())
     row["gate"] = {"flagged_files": len({f.path for f in fs}), "ms": round((perf_counter() - t0) * 1000, 1)}
+    # M3.1 후보(홀드아웃 v1 보완)를 같은 파일에 돌려 새 오탐과 비용을 본다
+    from leakgate.gate import DETECTORS
+    t0 = perf_counter()
+    fs = DETECTORS["m31"](files, list(files), ())
+    row["gate_m31"] = {"flagged_files": len({f.path for f in fs}), "ms": round((perf_counter() - t0) * 1000, 1),
+                       "by_class": {c: len({f.path for f in fs if f.cls == c}) for c in sorted({f.cls for f in fs})}}
+    for f in fs:
+        shown = _mask(f.detail) if f.cls == "internal_address" else (f.detail if f.cls != "denylisted_term" else "")
+        print(f"[{repo.name}] m31 {f.cls} {f.path} {shown}")
     for chk in (False, True):
         key = "personal_checksum" if chk else "personal_nocheck"
         t0 = perf_counter()
@@ -79,7 +88,7 @@ def content_scan(repo: Path, paths: list[str]) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("repos", nargs="+")
-    ap.add_argument("--out", default="results/m3_real_head.json")
+    ap.add_argument("--out", default="results/m31_real_head.json")
     ap.add_argument("--content", action="store_true", help="내용 규칙(M2)도 돌린다")
     args = ap.parse_args()
 

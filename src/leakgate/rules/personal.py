@@ -21,6 +21,8 @@ from .decode import views
 # 휴대폰: 010-0000-1234, 010.0000.1234, 010 0000 1234, 01000001234. 가운데를 *로 가린 예시는 숫자가 아니라 안 걸린다.
 # 앞뒤로 숫자나 '숫자.' '.숫자' 가 더 이어지면 표의 숫자열로 본다(공개 보고서 표에서 실제로 걸렸던 모양)
 _PHONE_C = re.compile(r"01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4}")
+# M3.1(홀드아웃 v1 보완): 국제 표기(+82 10-…, +82 (0)10 …)와 구분자 앞뒤 공백(010 - 0000 - 1234)
+_PHONE_X = re.compile(r"(?:\+82[ -]?(?:\(0\)[ -]?)?|0)1[016789](?: ?[-.] ?| )?[0-9]{3,4}(?: ?[-.] ?| )?[0-9]{4}")
 # 주민번호: 생년월일 6자리 '-' 성별 1자리(1~8) + 6자리. 구분자는 '-' 만 본다(구분자 없는 13자리는 타임스탬프와 겹친다)
 _RRN_C = re.compile(r"-[1-8][0-9]{6}")
 RRN = re.compile(r"([0-9]{2})(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])-([1-8])([0-9]{6})")
@@ -43,11 +45,17 @@ def _digit(t: str, i: int) -> bool:
     return 0 <= i < len(t) and "0" <= t[i] <= "9"
 
 
-def has_phone(t: str) -> bool:
+def has_phone(t: str, intl: bool = False) -> bool:
+    if _scan_phone(t, _PHONE_C):
+        return True
+    return intl and _scan_phone(t, _PHONE_X)
+
+
+def _scan_phone(t: str, pat: re.Pattern) -> bool:
     # finditer 는 버린 후보와 겹쳐 시작하는 진짜 번호를 건너뛴다("011-0115773 6302" 안의 "01157736302").
     # 후보 안에 구분자가 있어 그 뒤에서 번호가 시작할 수 있으므로, 버리면 바로 다음 글자부터 다시 찾는다
     pos = 0
-    while (m := _PHONE_C.search(t, pos)) is not None:
+    while (m := pat.search(t, pos)) is not None:
         s, e = m.span()
         pos = s + 1
         if _digit(t, s - 1) or (s >= 2 and t[s - 1] == "." and _digit(t, s - 2)):
@@ -99,9 +107,9 @@ def rrn_checksum_ok(digits: str) -> bool:
     return (11 - s % 11) % 10 == int(digits[12])
 
 
-def kinds_in(text: str, rrn_checksum: bool = False) -> set[str]:
+def kinds_in(text: str, rrn_checksum: bool = False, phone_intl: bool = False) -> set[str]:
     found: set[str] = set()
-    if has_phone(text):
+    if has_phone(text, phone_intl):
         found.add("phone")
     for digits in rrn_candidates(text):
         if not rrn_checksum or rrn_checksum_ok(digits):
@@ -132,13 +140,14 @@ def check_personal(
     min_kinds: int = 2,
     require_strong: bool = True,
     pre: Mapping[str, list[tuple[str, bytes]]] | None = None,
+    phone_intl: bool = False,
 ) -> list[Finding]:
     """pre 를 주면 그 보기를 쓴다(게이트가 파일을 한 번만 풀어 내용 규칙끼리 나눠 쓰도록)."""
     out: list[Finding] = []
     for p in changed:
         found: set[str] = set()
         for t in _texts(files.get(p, b""), p, decode, pdf_text, pre):
-            found |= kinds_in(t, rrn_checksum)
+            found |= kinds_in(t, rrn_checksum, phone_intl)
             if len(found) == len(KINDS):
                 break
         if len(found) >= min_kinds and (not require_strong or found & STRONG):

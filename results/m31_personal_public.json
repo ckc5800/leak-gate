@@ -1,0 +1,44 @@
+{
+ "docs": 64,
+ "pages": 1450,
+ "variants": {
+  "nocheck_any2": {
+   "flagged_docs": 8,
+   "combos": {
+    "address,email": 7,
+    "email,phone": 1
+   }
+  },
+  "nocheck_strong": {
+   "flagged_docs": 1,
+   "combos": {
+    "email,phone": 1
+   }
+  },
+  "checksum_any2": {
+   "flagged_docs": 8,
+   "combos": {
+    "address,email": 7,
+    "email,phone": 1
+   }
+  },
+  "checksum_strong": {
+   "flagged_docs": 1,
+   "combos": {
+    "email,phone": 1
+   }
+  },
+  "m31_phone_intl_strong": {
+   "flagged_docs": 1,
+   "combos": {
+    "email,phone": 1
+   }
+  }
+ },
+ "docs_with_phone_intl": 1,
+ "docs_with_kind": {
+  "address": 8,
+  "email": 18,
+  "phone": 1
+ }
+}

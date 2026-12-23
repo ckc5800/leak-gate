@@ -10,6 +10,9 @@
   같은 이름 파일이 있으면 참조로 착각해 놓칠 수 있다.
 - resolve: src·href·url()·마크다운 링크·따옴표 문자열에서 경로를 뽑아 참조한 파일 기준으로
   풀어서 정확히 같은 경로일 때만 참조로 본다.
+
+strip_comments(M3.1, 홀드아웃 v1 보완): 주석(HTML <!-- -->, CSS·JS /* */, Liquid {% comment %}) 안의 참조와
+빌드에서 빠지는 _drafts/ 의 참조는 세지 않는다(.nojekyll 이면 _drafts 도 그대로 서빙되므로 예외 없음).
 """
 from __future__ import annotations
 
@@ -37,8 +40,29 @@ def is_served(path: str, files: Mapping[str, bytes]) -> bool:
     return not any(s.startswith(("_", ".")) for s in path.split("/"))
 
 
-def _texts(files: Mapping[str, bytes]) -> dict[str, str]:
-    return {p: b.decode("utf-8", errors="ignore") for p, b in files.items() if p.lower().endswith(TEXT_EXT)}
+_HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+_C_COMMENT = re.compile(r"/\*.*?\*/", re.S)
+_LIQUID_COMMENT = re.compile(r"\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}", re.S)
+_C_STYLE = (".css", ".scss", ".sass", ".js", ".mjs")
+_MARKUP = (".html", ".htm", ".md", ".markdown", ".liquid", ".xml")
+
+
+def _strip_comments(path: str, text: str) -> str:
+    low = path.lower()
+    if low.endswith(_C_STYLE):
+        return _C_COMMENT.sub("", text)
+    if low.endswith(_MARKUP):
+        return _HTML_COMMENT.sub("", _LIQUID_COMMENT.sub("", text))
+    return text
+
+
+def _texts(files: Mapping[str, bytes], strip_comments: bool = False) -> dict[str, str]:
+    out = {p: b.decode("utf-8", errors="ignore") for p, b in files.items() if p.lower().endswith(TEXT_EXT)}
+    if strip_comments:
+        jekyll = ".nojekyll" not in files
+        out = {p: _strip_comments(p, t) for p, t in out.items()
+               if not (jekyll and (p.startswith("_drafts/") or "/_drafts/" in p))}
+    return out
 
 
 def _ref_basename(asset: str, texts: dict[str, str]) -> bool:
@@ -99,10 +123,11 @@ def _ref_resolve(asset: str, texts: dict[str, str], cache: dict[str, set[str]]) 
     return False
 
 
-def check_assets(files: Mapping[str, bytes], changed: Iterable[str], mode: str = "basename") -> list[Finding]:
+def check_assets(files: Mapping[str, bytes], changed: Iterable[str], mode: str = "basename",
+                 strip_comments: bool = False) -> list[Finding]:
     if not is_site(files):
         return []
-    texts = _texts(files)
+    texts = _texts(files, strip_comments)
     cache: dict[str, set[str]] = {}
     out: list[Finding] = []
     for p in changed:
