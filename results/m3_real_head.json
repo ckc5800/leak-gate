@@ -1,0 +1,445 @@
+{
+ "portfolio": {
+  "tracked": 51,
+  "path_pollution": 0,
+  "site": true,
+  "assets": 21,
+  "unreferenced_basename": 0,
+  "unreferenced_resolve": 0,
+  "content": {
+   "bytes": 9522957,
+   "plain_broad": {
+    "flagged_files": 4,
+    "ms": 3.4
+   },
+   "decode_broad": {
+    "flagged_files": 7,
+    "ms": 208.9
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 3.9
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 240.9
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 693.0
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 1509.6
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 1594.3
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 1482.2
+   }
+  }
+ },
+ "portfolio-mcp": {
+  "tracked": 17,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 223792,
+   "plain_broad": {
+    "flagged_files": 7,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 7,
+    "ms": 0.9
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.6
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 0.6
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 3.5
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 3.2
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 3.2
+   }
+  }
+ },
+ "portfolio-rag-agent": {
+  "tracked": 213,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 49222093,
+   "plain_broad": {
+    "flagged_files": 100,
+    "ms": 2.0
+   },
+   "decode_broad": {
+    "flagged_files": 101,
+    "ms": 147.3
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 27.8
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 231.1
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 552.4
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 1157.2
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 1122.1
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 1127.2
+   }
+  }
+ },
+ "rag-preprocess-bench": {
+  "tracked": 86,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 495846,
+   "plain_broad": {
+    "flagged_files": 21,
+    "ms": 0.5
+   },
+   "decode_broad": {
+    "flagged_files": 21,
+    "ms": 1.2
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.9
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 1.5
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 1.5
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 5.7
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 5.0
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 4.6
+   }
+  }
+ },
+ "visual-search": {
+  "tracked": 47,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 3012344,
+   "plain_broad": {
+    "flagged_files": 2,
+    "ms": 1.5
+   },
+   "decode_broad": {
+    "flagged_files": 2,
+    "ms": 16.1
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 1.3
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 15.9
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 14.6
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 81.2
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 80.8
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 78.4
+   }
+  }
+ },
+ "demand-forecast": {
+  "tracked": 32,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 227586,
+   "plain_broad": {
+    "flagged_files": 3,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 3,
+    "ms": 1.1
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.7
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 0.7
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 5.4
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 4.8
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 4.7
+   }
+  }
+ },
+ "replenish-agent": {
+  "tracked": 29,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 275433,
+   "plain_broad": {
+    "flagged_files": 17,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 17,
+    "ms": 0.4
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.3
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.5
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 0.5
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 2.8
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 2.3
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 2.3
+   }
+  }
+ },
+ "pdm-agent": {
+  "tracked": 89,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 344614,
+   "plain_broad": {
+    "flagged_files": 27,
+    "ms": 0.3
+   },
+   "decode_broad": {
+    "flagged_files": 27,
+    "ms": 1.2
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.5
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 1.0
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 1.0
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 4.2
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 3.5
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 3.5
+   }
+  }
+ },
+ "llm-bench": {
+  "tracked": 17,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 32920,
+   "plain_broad": {
+    "flagged_files": 1,
+    "ms": 0.0
+   },
+   "decode_broad": {
+    "flagged_files": 1,
+    "ms": 0.1
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.0
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 0.4
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 0.4
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 0.4
+   }
+  }
+ },
+ "session-rec": {
+  "tracked": 17,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 62595,
+   "plain_broad": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "plain_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_strict": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 0,
+    "ms": 0.1
+   },
+   "gate": {
+    "flagged_files": 0,
+    "ms": 0.7
+   },
+   "personal_nocheck": {
+    "flagged_files": 0,
+    "ms": 0.6
+   },
+   "personal_checksum": {
+    "flagged_files": 0,
+    "ms": 0.6
+   }
+  }
+ },
+ "leak-gate": {
+  "tracked": 30,
+  "path_pollution": 0,
+  "site": false,
+  "content": {
+   "bytes": 120798,
+   "plain_broad": {
+    "flagged_files": 5,
+    "ms": 0.1
+   },
+   "decode_broad": {
+    "flagged_files": 5,
+    "ms": 0.3
+   },
+   "plain_strict": {
+    "flagged_files": 5,
+    "ms": 0.1
+   },
+   "decode_strict": {
+    "flagged_files": 5,
+    "ms": 0.4
+   },
+   "decode_strict_pdftext": {
+    "flagged_files": 5,
+    "ms": 0.3
+   },
+   "gate": {
+    "flagged_files": 5,
+    "ms": 1.8
+   },
+   "personal_nocheck": {
+    "flagged_files": 1,
+    "ms": 1.6
+   },
+   "personal_checksum": {
+    "flagged_files": 1,
+    "ms": 1.6
+   }
+  }
+ }
+}

@@ -5,6 +5,9 @@ M1: 내용 검사는 현행 점검(current_practice) 그대로 두고 구조 규
 M2: 구조 규칙은 M1 그대로 두고 내용 검사를 바꾼다. 두 축을 따로 잰다.
     - 해제(decode): 원본 바이트만 볼지, 컨테이너·인코딩을 풀어 볼지
     - IP 패턴(ip): 현행 grep 패턴(broad)인지, 특정 호스트 사설 IP 만(strict)인지
+M3: M2 채택 구성에 PDF 본문 복원(ToUnicode)과 개인 문서 규칙을 더한다.
+    주민번호 체크섬 확인을 켤지(checksum) 끌지(nocheck), 아무 2종이면 막을지(any2)
+    2종 중 하나가 휴대폰·주민번호여야 막을지(strong)를 비교한다.
 """
 from __future__ import annotations
 
@@ -12,7 +15,8 @@ from typing import Mapping, Sequence
 
 from .baselines import BASELINES, current_practice
 from .case import Detector, Finding
-from .rules import check_assets, check_content, check_paths
+from .rules import check_assets, check_content, check_paths, check_personal
+from .rules.decode import decode_all
 
 
 def m1(asset_mode: str) -> Detector:
@@ -25,8 +29,18 @@ def m1(asset_mode: str) -> Detector:
 def m2(decode: bool, ip: str) -> Detector:
     def detect(files: Mapping[str, bytes], changed: Sequence[str], deny: Sequence[str]) -> list[Finding]:
         return (check_paths(changed) + check_assets(files, changed, "resolve")
-                + check_content(files, changed, deny, decode=decode, ip=ip))
+                + check_content(files, changed, deny, decode=decode, ip=ip, pdf_text=False))
     detect.__name__ = f"m2_{'decode' if decode else 'plain'}_{ip}"
+    return detect
+
+
+def m3(rrn_checksum: bool, require_strong: bool = True) -> Detector:
+    def detect(files: Mapping[str, bytes], changed: Sequence[str], deny: Sequence[str]) -> list[Finding]:
+        pre = decode_all(files, changed, pdf_text=True)  # 한 번 풀어 두 내용 규칙이 나눠 쓴다
+        return (check_paths(changed) + check_assets(files, changed, "resolve")
+                + check_content(files, changed, deny, ip="strict", pre=pre)
+                + check_personal(files, changed, rrn_checksum=rrn_checksum, require_strong=require_strong, pre=pre))
+    detect.__name__ = f"m3_{'checksum' if rrn_checksum else 'nocheck'}_{'strong' if require_strong else 'any2'}"
     return detect
 
 
@@ -38,6 +52,10 @@ DETECTORS: dict[str, Detector] = {
     "m2_decode_broad": m2(True, "broad"),
     "m2_plain_strict": m2(False, "strict"),
     "m2_decode_strict": m2(True, "strict"),
+    "m3_nocheck_any2": m3(False, False),
+    "m3_nocheck_strong": m3(False, True),
+    "m3_checksum_any2": m3(True, False),
+    "m3_checksum_strong": m3(True, True),
 }
 
-GATE = DETECTORS["m2_decode_strict"]  # 현재 채택 구성(README M2)
+GATE = DETECTORS["m3_nocheck_strong"]  # 현재 채택 구성(README M3)

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from time import perf_counter
 
-from leakgate.rules import check_assets, check_content, check_paths
+from leakgate.rules import check_assets, check_content, check_paths, check_personal
 from leakgate.rules.assets import ASSET_EXT, TEXT_EXT, is_site
 
 
@@ -52,18 +52,34 @@ def content_scan(repo: Path, paths: list[str]) -> dict:
     for decode, ip in CONTENT_MODES:
         key = f"{'decode' if decode else 'plain'}_{ip}"
         t0 = perf_counter()
-        fs = check_content(files, list(files), (), decode=decode, ip=ip)
+        fs = check_content(files, list(files), (), decode=decode, ip=ip, pdf_text=False)
         row[key] = {"flagged_files": len({f.path for f in fs}), "ms": round((perf_counter() - t0) * 1000, 1)}
         if ip == "strict":
             for f in fs:
                 print(f"[{repo.name}] 주소({key}) {_mask(f.detail)}")
+    # M3: PDF 본문 복원을 켠 채택 구성의 비용, 개인 문서 규칙(값은 출력하지 않고 종류만)
+    t0 = perf_counter()
+    fs = check_content(files, list(files), (), decode=True, ip="strict", pdf_text=True)
+    row["decode_strict_pdftext"] = {"flagged_files": len({f.path for f in fs}), "ms": round((perf_counter() - t0) * 1000, 1)}
+    # 채택 게이트 전체(구조 규칙 + 내용 + 개인 문서)를 추적 파일 전부에 돌린 시간
+    from leakgate.gate import GATE
+    t0 = perf_counter()
+    fs = GATE(files, list(files), ())
+    row["gate"] = {"flagged_files": len({f.path for f in fs}), "ms": round((perf_counter() - t0) * 1000, 1)}
+    for chk in (False, True):
+        key = "personal_checksum" if chk else "personal_nocheck"
+        t0 = perf_counter()
+        fs = check_personal(files, list(files), rrn_checksum=chk)
+        row[key] = {"flagged_files": len(fs), "ms": round((perf_counter() - t0) * 1000, 1)}
+        for f in fs:
+            print(f"[{repo.name}] 개인문서({key}) {f.path} [{f.detail}]")
     return row
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("repos", nargs="+")
-    ap.add_argument("--out", default="results/m2_real_head.json")
+    ap.add_argument("--out", default="results/m3_real_head.json")
     ap.add_argument("--content", action="store_true", help="내용 규칙(M2)도 돌린다")
     args = ap.parse_args()
 

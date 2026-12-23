@@ -3,6 +3,7 @@
 - 원본 바이트는 항상 첫 보기다.
 - 컨테이너: zip(docx·hwpx·xlsx·pptx 포함), gzip, PDF FlateDecode 스트림을 풀어 다시 보기로 넣는다.
 - 텍스트 정규화: JSON \\uXXXX 이스케이프, URL 퍼센트 인코딩을 푼 것을 보기로 더한다.
+- PDF 본문: pdftext.extract_text 로 글리프 번호를 글자로 되돌린 보기를 더한다(M3).
 
 압축 폭탄 대비로 깊이와 풀어낸 총량에 상한을 둔다. 상한을 넘으면 거기서 멈추고
 그때까지 만든 보기만 검사한다(한계: 상한 밖은 못 본다, README M2).
@@ -15,6 +16,8 @@ import zipfile
 import zlib
 from typing import Iterator
 from urllib.parse import unquote_to_bytes
+
+from .pdftext import extract_text
 
 MAX_DEPTH = 3
 MAX_TOTAL = 64 * 1024 * 1024  # 파일 하나에서 풀어낼 수 있는 총 바이트
@@ -110,13 +113,13 @@ def _pdf_streams(data: bytes, budget: _Budget) -> Iterator[tuple[str, bytes]]:
             return
 
 
-def views(data: bytes, where: str = "") -> Iterator[tuple[str, bytes]]:
+def views(data: bytes, where: str = "", pdf_text: bool = True) -> Iterator[tuple[str, bytes]]:
     """(위치, 바이트) 보기들. 위치는 'a.docx!word/document.xml' 처럼 컨테이너 경로를 이어 붙인다."""
     budget = _Budget()
-    yield from _walk(data, where, 0, budget)
+    yield from _walk(data, where, 0, budget, pdf_text)
 
 
-def _walk(data: bytes, where: str, depth: int, budget: _Budget) -> Iterator[tuple[str, bytes]]:
+def _walk(data: bytes, where: str, depth: int, budget: _Budget, pdf_text: bool) -> Iterator[tuple[str, bytes]]:
     yield where, data
     if b"\\u" in data:
         u = _unescape_u(data)
@@ -130,11 +133,21 @@ def _walk(data: bytes, where: str, depth: int, budget: _Budget) -> Iterator[tupl
         return
     if data[:4] == b"PK\x03\x04":
         for name, sub in _zip_members(data, budget):
-            yield from _walk(sub, f"{where}!{name}", depth + 1, budget)
+            yield from _walk(sub, f"{where}!{name}", depth + 1, budget, pdf_text)
     elif data[:2] == b"\x1f\x8b":
         out = _inflate(data, 16 + zlib.MAX_WBITS, budget)
         if out is not None:
-            yield from _walk(out, f"{where}!gz", depth + 1, budget)
+            yield from _walk(out, f"{where}!gz", depth + 1, budget, pdf_text)
     elif data[:5] == b"%PDF-":
         for name, sub in _pdf_streams(data, budget):
-            yield from _walk(sub, f"{where}!{name}", depth + 1, budget)
+            yield from _walk(sub, f"{where}!{name}", depth + 1, budget, pdf_text)
+        if pdf_text:
+            # 한국어 PDF 는 스트림을 풀어도 글리프 번호뿐이다. ToUnicode 로 본문을 되살린 보기를 더한다(M3)
+            text = extract_text(data, lambda raw: _inflate(raw, zlib.MAX_WBITS, budget))
+            if text.strip():
+                yield f"{where}!text", text.encode("utf-8")
+
+
+def decode_all(files, changed, pdf_text: bool = True) -> dict[str, list[tuple[str, bytes]]]:
+    """바뀐 파일마다 보기 목록. 게이트가 한 번 풀어 내용 규칙들이 나눠 쓴다."""
+    return {p: list(views(files.get(p, b""), p, pdf_text=pdf_text)) for p in changed}

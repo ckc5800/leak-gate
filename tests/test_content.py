@@ -128,6 +128,33 @@ def test_strict_hits_are_subset_of_current_pattern():
     assert hits > 100
 
 
+def test_strict_equals_reference_regex():
+    """후보 먼저 찾기 + 코드 경계 확인이 lookbehind 로 쓴 원래 정규식과 같은 판정인지 무작위 입력으로 확인."""
+    import re
+    ref = re.compile(rb"(?<![0-9.])(10|172|192)\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![0-9]|\.[0-9])")
+
+    def ref_ips(data: bytes) -> list[str]:
+        out = []
+        for m in ref.finditer(data):
+            o = tuple(int(x) for x in m.group(1, 2, 3, 4))
+            a, b = o[0], o[1]
+            private = a == 10 or (a == 172 and 16 <= b <= 31) or (a == 192 and b == 168)
+            ip = ".".join(map(str, o))
+            if max(o) <= 255 and private and o[3] not in (0, 255) and ip != "172.17.0.1":
+                out.append(ip)
+        return out
+
+    rng = random.Random(2)
+    alphabet = b"0123456789...: a"
+    hits = 0
+    for _ in range(30000):
+        data = bytes(rng.choice(alphabet) for _ in range(rng.randint(6, 28)))
+        data = rng.choice([b"10.", b"172.2", b"192.168.", b"110.", b"1.10.", b""]) + data
+        assert bool(ref_ips(data)) == bool(list(strict_ips(data))), data
+        hits += bool(ref_ips(data))
+    assert hits > 200
+
+
 # ---------- 조립 ----------
 
 def test_plain_broad_equals_current_practice():

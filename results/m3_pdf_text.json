@@ -1,0 +1,30 @@
+{
+ "pages_scanned": 1450,
+ "pages_with_korean_text": 1205,
+ "pages_with_korea1_font": 113,
+ "methods": {
+  "streams": {
+   "bigram_recall": 0.0,
+   "fail_pages(<0.8)": 1205,
+   "empty_pages": 56,
+   "ms_total": 41311
+  },
+  "tounicode": {
+   "bigram_recall": 0.9707,
+   "fail_pages(<0.8)": 32,
+   "empty_pages": 1,
+   "ms_total": 60175
+  },
+  "pypdf": {
+   "bigram_recall": 0.9619,
+   "fail_pages(<0.8)": 37,
+   "empty_pages": 6,
+   "ms_total": 108120
+  }
+ },
+ "fail_overlap": {
+  "both": 32,
+  "tounicode_only": 0,
+  "pypdf_only": 5
+ }
+}

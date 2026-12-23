@@ -40,6 +40,8 @@ def strict_ips(data: bytes) -> Iterator[str]:
     10.99.1.22/24 처럼 접두 길이가 붙은 장비 주소는 특정 호스트라 잡는다.
     여기 걸리는 주소는 모두 현행 grep 패턴(CURRENT_IP)에도 걸린다(tests/test_content.py)."""
     n = len(data)
+    # finditer 가 버린 후보와 겹친 위치를 다시 보지 않아도 된다. 후보는 숫자와 점으로만 이뤄져서
+    # 그 안쪽에서 시작하는 주소는 앞에 숫자나 점이 붙어 어차피 빠진다(tests/test_content.py 무작위 대조)
     for m in _CAND.finditer(data):
         s, e = m.span()
         if s and (data[s - 1] in _DIGITS or data[s - 1] == 0x2E):
@@ -69,6 +71,8 @@ def check_content(
     deny: Sequence[str],
     decode: bool = True,
     ip: str = "strict",
+    pdf_text: bool = True,
+    pre: Mapping[str, list[tuple[str, bytes]]] | None = None,
 ) -> list[Finding]:
     find_ips = strict_ips if ip == "strict" else broad_ips
     terms = [(t, t.encode("utf-8")) for t in deny]
@@ -77,7 +81,11 @@ def check_content(
         data = files.get(p, b"")
         seen_ip = False
         seen_terms: set[str] = set()
-        for where, v in (views(data, p) if decode else [(p, data)]):
+        if pre is not None:
+            vs = pre[p]
+        else:
+            vs = views(data, p, pdf_text=pdf_text) if decode else [(p, data)]
+        for where, v in vs:
             if not seen_ip:
                 for hit in find_ips(v):
                     out.append(Finding("internal_address", p, f"{where} {hit}"))

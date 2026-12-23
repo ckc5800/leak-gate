@@ -1,4 +1,4 @@
-"""케이스 측정: python -m bench.run [--out results/m2.json]
+"""케이스 측정: python -m bench.run [--out results/m3.json]
 
 대조군과 현재 게이트 후보를 같은 케이스로 함께 돌린다."""
 from __future__ import annotations
@@ -28,7 +28,7 @@ SHORT = {
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="results/m2.json")
+    ap.add_argument("--out", default="results/m3.json")
     args = ap.parse_args()
 
     cases = build_cases()
