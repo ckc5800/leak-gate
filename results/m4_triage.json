@@ -1,0 +1,32 @@
+{
+ "repos": 12,
+ "commits": 720,
+ "changed_files": 2567,
+ "deny_terms": 10,
+ "gate": {
+  "commits_flagged": 323,
+  "commits_with_real_leak": 277,
+  "commits_fp_only": 46,
+  "real_findings": {
+   "denylisted_term": 479,
+   "internal_address": 69,
+   "personal_document_phone": 53,
+   "unreferenced_asset": 6
+  },
+  "fp_findings": {
+   "hangul_substring": 54,
+   "binary_raw_bytes": 5,
+   "own_fixtures": 25
+  },
+  "intended_publication_findings": {
+   "resume_docx_before_link": 17
+  }
+ },
+ "current_practice": {
+  "commits_flagged": 489
+ },
+ "after_rewrite_2026_12_26": {
+  "real_findings": 0
+ },
+ "note": "판정은 저장소 밖 거부 목록과 사람 검토로 함. 경로·용어는 남기지 않음"
+}
