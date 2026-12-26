@@ -68,6 +68,26 @@ def m41(hangul: str, raw: str) -> Detector:
     return detect
 
 
+M71_FLAGS = ("paths", "hangul_ascii", "views", "personal_text", "binary_norm")
+
+
+def m71(off: Sequence[str] = ()) -> Detector:
+    """M4.1 채택 게이트 + M7.1 보완. off 에 넣은 보완은 끈다(하나씩 효과를 보려고).
+
+    paths: 경로에도 용어·IP / hangul_ascii: 한글 용어 쪽 ASCII 경계 완화 /
+    views: pickle·SQLite 보기 / binary_norm: 이진 원본에 정규화 보기 안 만듦 / personal_text: 개인 문서는 텍스트 보기만"""
+    on = {f: f not in off for f in M71_FLAGS}
+
+    def detect(files: Mapping[str, bytes], changed: Sequence[str], deny: Sequence[str]) -> list[Finding]:
+        pre = decode_all(files, changed, pdf_text=True, normalize=True, m71=on["views"], skip_bn=on["binary_norm"])
+        return (check_paths(changed, backslash=True) + check_assets(files, changed, "resolve", strip_comments=True)
+                + check_content(files, changed, deny, ip="strict", pre=pre, term="m41", version_ctx=True,
+                                hangul="left", raw="ctx", hangul_ascii=not on["hangul_ascii"], paths=on["paths"])
+                + check_personal(files, changed, pre=pre, phone_intl=True, text_only=on["personal_text"]))
+    detect.__name__ = "m71" + ("_off_" + "_".join(off) if off else "")
+    return detect
+
+
 DETECTORS: dict[str, Detector] = {
     **BASELINES,
     "m1_basename": m1("basename"),
@@ -82,6 +102,8 @@ DETECTORS: dict[str, Detector] = {
     "m3_checksum_strong": m3(True, True),
     "m31": m31(),
     **{f"m41_{h}_{r}": m41(h, r) for h in ("left", "both") for r in ("ctx", "cs")},
+    "m71": m71(),
+    **{f"m71_off_{f}": m71((f,)) for f in M71_FLAGS},
 }
 
-GATE = DETECTORS["m41_left_ctx"]  # 현재 채택 구성(README M4.1)
+GATE = DETECTORS["m71"]  # 현재 채택 구성(README M7.1, 그 전 M4.1 m41_left_ctx)

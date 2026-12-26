@@ -641,6 +641,31 @@ M7 의 빈틈 3개와, M7 뒤 검사 범위 밖 공개 저장소 4개(이진 파
 - 한글 경계 완화로 이력 오탐이 늘 수 있다(한글 용어 바로 뒤에 영문이 붙는 경우). 늘어난 커밋이 생기면 하나씩 보고 채택 여부를 정한다
 - 채택 기준: 회귀 0, 실제 유출 277 유지, 오탐만 있던 커밋 10 이하. 기준을 못 넘는 보완은 끈 채로 기록한다
 
+### M7.1: 빈틈 보완 (위 계획대로 측정)
+
+`src/leakgate/gate.py` 의 `m71`(보완 5개를 하나씩 끌 수 있는 `m71_off_*` 함께 등록), `src/leakgate/cli.py` 의 `pre-push`, 테스트 `tests/test_m71.py` 16개(전체 300). 결과 `results/m71_canary.json`, `m71_history.json`, `m71_cases.json`, `m71_holdout_v1.json`, `m71_holdout_v2.json`.
+
+| 측정 | M4.1 게이트 | M7.1 | 미리 적은 예상 |
+|---|---|---|---|
+| 케이스 M0 / v1 / v2 | 27/27 · 37/37 · 24/37, 오탐 0 | 같음 | 회귀 0 |
+| 카나리아 원본 | 27/30 | **30/30** | 30/30 |
+| 카나리아 파생물 | 117/126 | **126/126** | 126/126 |
+| 실제 이력 720커밋: 막은 커밋 | 287(실제 유출 277 · 오탐만 10) | 287, 발견 단위로도 빠지거나 늘어난 것 0 | 오탐 10 이하 |
+| 실제 이력 검사 시간 | 68.7초 | 57.5초(−16%) | +20% 이하 |
+| 범위 밖 공개 저장소 4개 | 13건(모두 오탐) | **4건** | 4건 |
+
+- 하나씩 끈 결과(카나리아): 경로 검사를 끄면 원본 27/30, 한글 경계를 되돌리면 원본 29/30 · 파생물 120/126, pickle·SQLite 보기를 끄면 파생물 120/126. 세 보완이 각자 맡은 빈틈만 메웠다
+- 범위 밖 저장소에서 빠진 9건은 전부 텍스트 보기 조건(wav·dll·PDF 의 우연한 전화·이메일 모양)이고, 1건은 이진 원본 정규화 끄기(pptx 원본의 문자 참조 보기에서 3글자 용어)다. 남은 4건은 `.DS_Store` 1건과 보안 실습 노트북·내보낸 HTML 의 192.168 주소 3건으로 규칙대로 맞는 차단이다
+- 이진 원본 정규화를 끄자 검사 시간이 줄었다. 예상하지 않은 효과다(이력에서 큰 PNG·PDF·zip 원본에 문자 참조·퍼센트 보기를 만들던 비용)
+- pre-push 실측(임시 원격, 공개본을 복제한 저장소): 보관해 둔 재작성 전 로컬 브랜치를 push 하면 원격에 없는 커밋 58개 중 10개가 걸려 막혔다(3회, 6.7~7.0초). 새 커밋 1개 push 는 통과, 1.5초(훅 없이 0.5초)
+- **채택**: 기준을 모두 넘어 `GATE` 를 `m71` 로 바꿨다. 개인 저장소 12곳에 pre-push 훅도 설치했다(기존 pre-commit 훅은 그대로)
+- 점검 중 함께 찾은 것: git 이 제외하는 로컬 산출물도 12곳 전부 훑었다. 한 저장소의 옛 실험 인덱스 4개(7~8월에 만든 것)에 이력 재작성 전 내용(내부 주소·고객사명)이 남아 있었다. 제외 대상이라 공개된 적은 없고, 기본 인덱스만 다시 만들 때 실험용 인덱스가 따라 갱신되지 않은 것이다. 저장소 밖으로 옮겨 격리했다. 나머지 걸림은 모두 오탐이었다
+- 남은 한계(이번에 고치지 않음)
+  - 이진 실수 배열(`.faiss`·`.npy`)이나 PDF 압축 스트림에서 3글자 ASCII 용어가 우연히 맞는 오탐: 제외 파일에서 3건. 이력에는 없었다
+  - PDF 추출에서 단어 가운데에 공백이 끼면, 긴 한글 단어 속 용어가 단어 첫머리처럼 보여 M4.1 규칙으로 버리지 못한다
+  - 파일 메타데이터(문서 작성자, 사진 위치 정보) 규칙은 없다. 점검에서 본 것은 본인 이름과 PC 계정명 정도였다
+  - pre-push 도 `--no-verify` 로 건너뛸 수 있다. 마지막 방어선은 CI 게이트다
+
 ## 마일스톤
 
 - [x] M0 재현 케이스 49개, 채점기, 대조군 측정
@@ -655,6 +680,7 @@ M7 의 빈틈 3개와, M7 뒤 검사 범위 밖 공개 저장소 4개(이진 파
 - [x] M6 gitleaks 와 비교: 케이스 27/27 대 0/27(기본)·11/27(조정), 이력의 유출 파일 139개 중 2개(기본)·124개(조정), gitleaks 만 찾은 실제 유출 0
 - [x] M6.1 gitleaks 정교화(케이스 오탐 8 → 0, 줄 단위 근사가 긴 JSON 줄에서 IP 규칙을 끈 실패 기록)와 함께 쓰기(v2 24 → 25, 훅 p95 1.41초, 예시 키 오탐으로 기본 배치는 보류)
 - [x] M7 카나리아 전파 실험: 실제 인제스트 뒤 텍스트 파생물 6종에 남은 카나리아 126개 중 leak-gate 117개·gitleaks 98개, 빈틈 3개(경로, 밑줄 뒤 한글, pickle 단독 ASCII) 발견
+- [x] M7.1 빈틈 보완(경로·한글 경계·pickle·SQLite 보기·이진 오탐 2개·bare 저장소)과 pre-push 훅: 카나리아 126/126, 실제 이력 287커밋 그대로(시간 −16%), 범위 밖 저장소 오탐 13 → 4
 
 ## 원칙
 
@@ -667,8 +693,9 @@ M7 의 빈틈 3개와, M7 뒤 검사 범위 밖 공개 저장소 4개(이진 파
 ```
 pip install .                               # 또는 PYTHONPATH=src python -m leakgate ...
 leakgate install-hook                       # 이 저장소에 pre-commit 훅 설치
+leakgate install-hook --pre-push            # pre-push 훅 설치(원격에 없는 커밋을 하나씩 검사, M7.1)
 leakgate staged                             # 스테이징된 변경 검사(훅이 하는 일)
-leakgate range origin/main..HEAD            # 범위의 커밋 검사(CI 가 하는 일, 값은 가림)
+leakgate range origin/main..HEAD            # 범위의 커밋 검사(CI 가 하는 일, 값은 가림, bare 저장소도 됨)
 python -m pytest -q
 python -m bench.run --out results/m3.json   # 케이스 측정
 python -m bench.real_head --content --out results/m3_real_head.json <저장소>...   # 실제 저장소 HEAD 점검(걸린 경로는 화면에만)
@@ -681,5 +708,8 @@ python -m bench.m5 <저장소[=이름]>... [--last 20]   # 이력 재생·range�
 python -m bench.m6 cases | history <저장소[@N][=이름]>... [--modes G0,G1,G2,G2b]  # gitleaks 와 비교(M6·M6.1, 실행 파일은 GITLEAKS 환경변수)
 python -m bench.m5 --gitleaks <gitleaks 실행 파일> --out results/m61_hook.json <저장소>...  # 함께 쓰는 훅 지연(M6.1)
 python -m bench.canary --rag <portfolio-rag-agent>   # 카나리아 전파 실험(M7, rag-agent 가상환경과 Ollama bge-m3 필요)
+python -m bench.canary --rag <portfolio-rag-agent> --out results/m71_canary.json --detectors m41_left_ctx,m71,m71_off_paths,...  # M7.1
+python -m bench.history_ab <저장소>... --base m41_left_ctx --variants m71,m71_off_paths,... --allow-add   # M7.1 이력 비교
+python -m bench.holdout_run --set v2 --m71  # M7.1 탐지기로 홀드아웃
 leakgate install-hook --gitleaks <gitleaks 실행 파일>   # leak-gate 통과 뒤 gitleaks 기본 규칙도 돌리는 훅(선택)
 ```

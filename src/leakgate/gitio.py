@@ -158,6 +158,14 @@ def read_at(repo: Path, rev: str | None, path: str, blobs: Blobs) -> bytes | Non
 
 
 def repo_root(start: Path | None = None) -> Path:
-    out = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=start or Path(os.getcwd()),
-                         capture_output=True, text=True, check=True)
-    return Path(out.stdout.strip())
+    """작업 트리 최상위. bare 저장소(CI 미러 등)면 git 폴더 자체를 돌려준다(M7.1, range·pre-push 용)."""
+    cwd = start or Path(os.getcwd())
+    out = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=cwd, capture_output=True, text=True)
+    if out.returncode == 0 and out.stdout.strip():
+        return Path(out.stdout.strip())
+    bare = subprocess.run(["git", "rev-parse", "--is-bare-repository"], cwd=cwd, capture_output=True, text=True)
+    if bare.returncode == 0 and bare.stdout.strip() == "true":
+        gd = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=cwd, capture_output=True, text=True,
+                            check=True)
+        return Path(gd.stdout.strip())
+    raise subprocess.CalledProcessError(out.returncode, out.args, out.stdout, out.stderr)

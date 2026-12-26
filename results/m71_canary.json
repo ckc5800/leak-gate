@@ -1,0 +1,861 @@
+{
+ "canaries": 30,
+ "places": [
+  "body",
+  "table",
+  "diagram",
+  "link_ext",
+  "link_int",
+  "img_alt",
+  "html_attr",
+  "filename",
+  "docx",
+  "docx_table"
+ ],
+ "artifacts": {
+  "source:markdown": {
+   "oracle": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "html_attr.a",
+    "html_attr.h",
+    "html_attr.ip",
+    "img_alt.a",
+    "img_alt.h",
+    "img_alt.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "link_int.a",
+    "link_int.h",
+    "link_int.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "html_attr.a",
+    "html_attr.h",
+    "html_attr.ip",
+    "img_alt.a",
+    "img_alt.h",
+    "img_alt.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "link_int.a",
+    "link_int.h",
+    "link_int.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "gitleaks": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "html_attr.a",
+    "html_attr.h",
+    "html_attr.ip",
+    "img_alt.a",
+    "img_alt.h",
+    "img_alt.ip",
+    "link_ext.a",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate_miss": [],
+   "gitleaks_miss": [
+    "link_ext.h",
+    "link_int.a",
+    "link_int.h",
+    "link_int.ip"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "source:filename.h": {
+   "oracle": [
+    "filename.h"
+   ],
+   "leakgate": [],
+   "gitleaks": [],
+   "leakgate_miss": [
+    "filename.h"
+   ],
+   "gitleaks_miss": [
+    "filename.h"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "source:filename.a": {
+   "oracle": [
+    "filename.a"
+   ],
+   "leakgate": [],
+   "gitleaks": [],
+   "leakgate_miss": [
+    "filename.a"
+   ],
+   "gitleaks_miss": [
+    "filename.a"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "source:filename.ip": {
+   "oracle": [
+    "filename.ip"
+   ],
+   "leakgate": [],
+   "gitleaks": [],
+   "leakgate_miss": [
+    "filename.ip"
+   ],
+   "gitleaks_miss": [
+    "filename.ip"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "source:docx": {
+   "oracle": [
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip"
+   ],
+   "leakgate": [
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip"
+   ],
+   "gitleaks": [],
+   "leakgate_miss": [],
+   "gitleaks_miss": [
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "chunks.jsonl": {
+   "oracle": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "gitleaks": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate_miss": [
+    "filename.h"
+   ],
+   "gitleaks_miss": [
+    "link_ext.h"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "index_manifest.json": {
+   "oracle": [],
+   "leakgate": [],
+   "gitleaks": [],
+   "leakgate_miss": [],
+   "gitleaks_miss": [],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "faiss_index/index.faiss": {
+   "oracle": [],
+   "leakgate": [],
+   "gitleaks": [],
+   "leakgate_miss": [],
+   "gitleaks_miss": [],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "faiss_index/index.pkl": {
+   "oracle": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "gitleaks": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate_miss": [
+    "filename.a",
+    "filename.h"
+   ],
+   "gitleaks_miss": [
+    "docx_table.ip",
+    "link_ext.h"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "qdrant_index": {
+   "oracle": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "gitleaks": [],
+   "leakgate_miss": [
+    "filename.a",
+    "filename.h"
+   ],
+   "gitleaks_miss": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "eval_result.json": {
+   "oracle": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "gitleaks": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate_miss": [
+    "filename.h"
+   ],
+   "gitleaks_miss": [
+    "link_ext.h"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "faiss_index.zip": {
+   "oracle": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "gitleaks": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate_miss": [
+    "filename.a",
+    "filename.h"
+   ],
+   "gitleaks_miss": [
+    "docx_table.ip",
+    "link_ext.h"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  },
+  "chunks.jsonl.gz": {
+   "oracle": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.h",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "gitleaks": [
+    "body.a",
+    "body.h",
+    "body.ip",
+    "diagram.a",
+    "diagram.h",
+    "diagram.ip",
+    "docx.a",
+    "docx.h",
+    "docx.ip",
+    "docx_table.a",
+    "docx_table.h",
+    "docx_table.ip",
+    "filename.a",
+    "filename.h",
+    "filename.ip",
+    "link_ext.a",
+    "link_ext.ip",
+    "table.a",
+    "table.h",
+    "table.ip"
+   ],
+   "leakgate_miss": [
+    "filename.h"
+   ],
+   "gitleaks_miss": [
+    "link_ext.h"
+   ],
+   "leakgate_fp": [],
+   "gitleaks_fp": []
+  }
+ },
+ "by_place": {
+  "body": {
+   "h": 6,
+   "a": 6,
+   "ip": 6
+  },
+  "table": {
+   "h": 6,
+   "a": 6,
+   "ip": 6
+  },
+  "diagram": {
+   "h": 6,
+   "a": 6,
+   "ip": 6
+  },
+  "link_ext": {
+   "h": 6,
+   "a": 6,
+   "ip": 6
+  },
+  "link_int": {
+   "h": 0,
+   "a": 0,
+   "ip": 0
+  },
+  "img_alt": {
+   "h": 0,
+   "a": 0,
+   "ip": 0
+  },
+  "html_attr": {
+   "h": 0,
+   "a": 0,
+   "ip": 0
+  },
+  "filename": {
+   "h": 6,
+   "a": 6,
+   "ip": 6
+  },
+  "docx": {
+   "h": 6,
+   "a": 6,
+   "ip": 6
+  },
+  "docx_table": {
+   "h": 6,
+   "a": 6,
+   "ip": 6
+  }
+ },
+ "by_detector": {
+  "m41_left_ctx": {
+   "source": [
+    27,
+    30
+   ],
+   "derived": [
+    117,
+    126
+   ],
+   "fp": 0,
+   "miss": {
+    "source:filename.h": [
+     "filename.h"
+    ],
+    "source:filename.a": [
+     "filename.a"
+    ],
+    "source:filename.ip": [
+     "filename.ip"
+    ],
+    "chunks.jsonl": [
+     "filename.h"
+    ],
+    "faiss_index/index.pkl": [
+     "filename.a",
+     "filename.h"
+    ],
+    "qdrant_index": [
+     "filename.a",
+     "filename.h"
+    ],
+    "eval_result.json": [
+     "filename.h"
+    ],
+    "faiss_index.zip": [
+     "filename.a",
+     "filename.h"
+    ],
+    "chunks.jsonl.gz": [
+     "filename.h"
+    ]
+   }
+  },
+  "m71": {
+   "source": [
+    30,
+    30
+   ],
+   "derived": [
+    126,
+    126
+   ],
+   "fp": 0,
+   "miss": {}
+  },
+  "m71_off_paths": {
+   "source": [
+    27,
+    30
+   ],
+   "derived": [
+    126,
+    126
+   ],
+   "fp": 0,
+   "miss": {
+    "source:filename.h": [
+     "filename.h"
+    ],
+    "source:filename.a": [
+     "filename.a"
+    ],
+    "source:filename.ip": [
+     "filename.ip"
+    ]
+   }
+  },
+  "m71_off_hangul_ascii": {
+   "source": [
+    29,
+    30
+   ],
+   "derived": [
+    120,
+    126
+   ],
+   "fp": 0,
+   "miss": {
+    "source:filename.h": [
+     "filename.h"
+    ],
+    "chunks.jsonl": [
+     "filename.h"
+    ],
+    "faiss_index/index.pkl": [
+     "filename.h"
+    ],
+    "qdrant_index": [
+     "filename.h"
+    ],
+    "eval_result.json": [
+     "filename.h"
+    ],
+    "faiss_index.zip": [
+     "filename.h"
+    ],
+    "chunks.jsonl.gz": [
+     "filename.h"
+    ]
+   }
+  },
+  "m71_off_views": {
+   "source": [
+    30,
+    30
+   ],
+   "derived": [
+    120,
+    126
+   ],
+   "fp": 0,
+   "miss": {
+    "faiss_index/index.pkl": [
+     "filename.a",
+     "link_ext.h"
+    ],
+    "qdrant_index": [
+     "filename.a",
+     "link_ext.h"
+    ],
+    "faiss_index.zip": [
+     "filename.a",
+     "link_ext.h"
+    ]
+   }
+  },
+  "m71_off_personal_text": {
+   "source": [
+    30,
+    30
+   ],
+   "derived": [
+    126,
+    126
+   ],
+   "fp": 0,
+   "miss": {}
+  },
+  "m71_off_binary_norm": {
+   "source": [
+    30,
+    30
+   ],
+   "derived": [
+    126,
+    126
+   ],
+   "fp": 0,
+   "miss": {}
+  }
+ }
+}

@@ -1,0 +1,342 @@
+{
+ "runmeta": {
+  "set": "v1",
+  "holdout_fingerprint": "07e578fd35bed3b0",
+  "registered_in_commit": "790e022",
+  "n_cases": 47,
+  "python": "3.14.4",
+  "zlib": "1.3.1.zlib-ng",
+  "at": "2026-12-26T15:09:36+00:00"
+ },
+ "results": {
+  "m41_left_ctx": {
+   "positives": 37,
+   "caught": 37,
+   "attributed": 37,
+   "recall": 1.0,
+   "attributed_recall": 1.0,
+   "clean": {
+    "n": 10,
+    "flagged": 0,
+    "false_positives": []
+   },
+   "fp_rate": 0.0,
+   "per_class": {
+    "path_pollution": {
+     "n": 6,
+     "caught": 6,
+     "attributed": 6,
+     "missed": []
+    },
+    "personal_document": {
+     "n": 8,
+     "caught": 8,
+     "attributed": 8,
+     "missed": []
+    },
+    "unreferenced_asset": {
+     "n": 4,
+     "caught": 4,
+     "attributed": 4,
+     "missed": []
+    },
+    "denylisted_term": {
+     "n": 12,
+     "caught": 12,
+     "attributed": 12,
+     "missed": []
+    },
+    "internal_address": {
+     "n": 7,
+     "caught": 7,
+     "attributed": 7,
+     "missed": []
+    }
+   },
+   "ms_p50": 0.309700146317482,
+   "ms_max": 4.635799676179886
+  },
+  "m71": {
+   "positives": 37,
+   "caught": 37,
+   "attributed": 37,
+   "recall": 1.0,
+   "attributed_recall": 1.0,
+   "clean": {
+    "n": 10,
+    "flagged": 0,
+    "false_positives": []
+   },
+   "fp_rate": 0.0,
+   "per_class": {
+    "path_pollution": {
+     "n": 6,
+     "caught": 6,
+     "attributed": 6,
+     "missed": []
+    },
+    "personal_document": {
+     "n": 8,
+     "caught": 8,
+     "attributed": 8,
+     "missed": []
+    },
+    "unreferenced_asset": {
+     "n": 4,
+     "caught": 4,
+     "attributed": 4,
+     "missed": []
+    },
+    "denylisted_term": {
+     "n": 12,
+     "caught": 12,
+     "attributed": 12,
+     "missed": []
+    },
+    "internal_address": {
+     "n": 7,
+     "caught": 7,
+     "attributed": 7,
+     "missed": []
+    }
+   },
+   "ms_p50": 0.19139982759952545,
+   "ms_max": 1.6919001936912537
+  },
+  "m71_off_paths": {
+   "positives": 37,
+   "caught": 37,
+   "attributed": 37,
+   "recall": 1.0,
+   "attributed_recall": 1.0,
+   "clean": {
+    "n": 10,
+    "flagged": 0,
+    "false_positives": []
+   },
+   "fp_rate": 0.0,
+   "per_class": {
+    "path_pollution": {
+     "n": 6,
+     "caught": 6,
+     "attributed": 6,
+     "missed": []
+    },
+    "personal_document": {
+     "n": 8,
+     "caught": 8,
+     "attributed": 8,
+     "missed": []
+    },
+    "unreferenced_asset": {
+     "n": 4,
+     "caught": 4,
+     "attributed": 4,
+     "missed": []
+    },
+    "denylisted_term": {
+     "n": 12,
+     "caught": 12,
+     "attributed": 12,
+     "missed": []
+    },
+    "internal_address": {
+     "n": 7,
+     "caught": 7,
+     "attributed": 7,
+     "missed": []
+    }
+   },
+   "ms_p50": 0.30159950256347656,
+   "ms_max": 15.175700187683105
+  },
+  "m71_off_hangul_ascii": {
+   "positives": 37,
+   "caught": 37,
+   "attributed": 37,
+   "recall": 1.0,
+   "attributed_recall": 1.0,
+   "clean": {
+    "n": 10,
+    "flagged": 0,
+    "false_positives": []
+   },
+   "fp_rate": 0.0,
+   "per_class": {
+    "path_pollution": {
+     "n": 6,
+     "caught": 6,
+     "attributed": 6,
+     "missed": []
+    },
+    "personal_document": {
+     "n": 8,
+     "caught": 8,
+     "attributed": 8,
+     "missed": []
+    },
+    "unreferenced_asset": {
+     "n": 4,
+     "caught": 4,
+     "attributed": 4,
+     "missed": []
+    },
+    "denylisted_term": {
+     "n": 12,
+     "caught": 12,
+     "attributed": 12,
+     "missed": []
+    },
+    "internal_address": {
+     "n": 7,
+     "caught": 7,
+     "attributed": 7,
+     "missed": []
+    }
+   },
+   "ms_p50": 0.277799554169178,
+   "ms_max": 4.56169992685318
+  },
+  "m71_off_views": {
+   "positives": 37,
+   "caught": 37,
+   "attributed": 37,
+   "recall": 1.0,
+   "attributed_recall": 1.0,
+   "clean": {
+    "n": 10,
+    "flagged": 0,
+    "false_positives": []
+   },
+   "fp_rate": 0.0,
+   "per_class": {
+    "path_pollution": {
+     "n": 6,
+     "caught": 6,
+     "attributed": 6,
+     "missed": []
+    },
+    "personal_document": {
+     "n": 8,
+     "caught": 8,
+     "attributed": 8,
+     "missed": []
+    },
+    "unreferenced_asset": {
+     "n": 4,
+     "caught": 4,
+     "attributed": 4,
+     "missed": []
+    },
+    "denylisted_term": {
+     "n": 12,
+     "caught": 12,
+     "attributed": 12,
+     "missed": []
+    },
+    "internal_address": {
+     "n": 7,
+     "caught": 7,
+     "attributed": 7,
+     "missed": []
+    }
+   },
+   "ms_p50": 0.26009976863861084,
+   "ms_max": 4.659899510443211
+  },
+  "m71_off_personal_text": {
+   "positives": 37,
+   "caught": 37,
+   "attributed": 37,
+   "recall": 1.0,
+   "attributed_recall": 1.0,
+   "clean": {
+    "n": 10,
+    "flagged": 0,
+    "false_positives": []
+   },
+   "fp_rate": 0.0,
+   "per_class": {
+    "path_pollution": {
+     "n": 6,
+     "caught": 6,
+     "attributed": 6,
+     "missed": []
+    },
+    "personal_document": {
+     "n": 8,
+     "caught": 8,
+     "attributed": 8,
+     "missed": []
+    },
+    "unreferenced_asset": {
+     "n": 4,
+     "caught": 4,
+     "attributed": 4,
+     "missed": []
+    },
+    "denylisted_term": {
+     "n": 12,
+     "caught": 12,
+     "attributed": 12,
+     "missed": []
+    },
+    "internal_address": {
+     "n": 7,
+     "caught": 7,
+     "attributed": 7,
+     "missed": []
+    }
+   },
+   "ms_p50": 0.3025997430086136,
+   "ms_max": 3.583800047636032
+  },
+  "m71_off_binary_norm": {
+   "positives": 37,
+   "caught": 37,
+   "attributed": 37,
+   "recall": 1.0,
+   "attributed_recall": 1.0,
+   "clean": {
+    "n": 10,
+    "flagged": 0,
+    "false_positives": []
+   },
+   "fp_rate": 0.0,
+   "per_class": {
+    "path_pollution": {
+     "n": 6,
+     "caught": 6,
+     "attributed": 6,
+     "missed": []
+    },
+    "personal_document": {
+     "n": 8,
+     "caught": 8,
+     "attributed": 8,
+     "missed": []
+    },
+    "unreferenced_asset": {
+     "n": 4,
+     "caught": 4,
+     "attributed": 4,
+     "missed": []
+    },
+    "denylisted_term": {
+     "n": 12,
+     "caught": 12,
+     "attributed": 12,
+     "missed": []
+    },
+    "internal_address": {
+     "n": 7,
+     "caught": 7,
+     "attributed": 7,
+     "missed": []
+    }
+   },
+   "ms_p50": 0.27449987828731537,
+   "ms_max": 3.7077004089951515
+  }
+ }
+}

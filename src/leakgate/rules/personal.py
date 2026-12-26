@@ -122,12 +122,23 @@ def kinds_in(text: str, rrn_checksum: bool = False, phone_intl: bool = False) ->
     return found
 
 
-def _texts(data: bytes, where: str, decode: bool, pdf_text: bool, pre) -> Iterator[str]:
+def texty(v: bytes) -> bool:
+    """텍스트로 보이는 보기인가(M7.1): 앞 4KB 에 NUL 이 없고 UTF-8 로 읽히지 않는 바이트가 2% 이하."""
+    if not v or 0 in v[:4096]:
+        return False
+    head = v[:65536]
+    bad = len(head) - len(head.decode("utf-8", errors="ignore").encode("utf-8"))
+    return bad <= 0.02 * len(head)
+
+
+def _texts(data: bytes, where: str, decode: bool, pdf_text: bool, pre, text_only: bool = False) -> Iterator[str]:
     if pre is not None:
         it = pre[where]
     else:
         it = views(data, where, pdf_text=pdf_text) if decode else [(where, data)]
     for _, v in it:
+        if text_only and not texty(v):
+            continue  # 이진 보기의 우연한 전화·이메일 모양(wav·dll·PDF 스트림)은 세지 않는다
         yield v.decode("utf-8", errors="ignore")
 
 
@@ -141,12 +152,13 @@ def check_personal(
     require_strong: bool = True,
     pre: Mapping[str, list[tuple[str, bytes]]] | None = None,
     phone_intl: bool = False,
+    text_only: bool = False,
 ) -> list[Finding]:
     """pre 를 주면 그 보기를 쓴다(게이트가 파일을 한 번만 풀어 내용 규칙끼리 나눠 쓰도록)."""
     out: list[Finding] = []
     for p in changed:
         found: set[str] = set()
-        for t in _texts(files.get(p, b""), p, decode, pdf_text, pre):
+        for t in _texts(files.get(p, b""), p, decode, pdf_text, pre, text_only):
             found |= kinds_in(t, rrn_checksum, phone_intl)
             if len(found) == len(KINDS):
                 break

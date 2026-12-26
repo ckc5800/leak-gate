@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" lang="ko" aria-labelledby="t d">
 <title id="t">leak-gate 구조</title>
-<desc id="d">세 배치 지점(pre-commit 훅, GitHub Actions, 에이전트 훅)이 같은 입력 단계와 해제 단계를 거쳐 구조·내용·개인 문서 규칙으로 판정하고, 통과하면 선택적으로 gitleaks 기본 규칙을 이어 돌리는 흐름</desc>
+<desc id="d">네 배치 지점(pre-commit·pre-push 훅, GitHub Actions, 에이전트 훅)이 같은 입력 단계와 해제 단계를 거쳐 구조·내용·개인 문서 규칙으로 판정하고, 통과하면 선택적으로 gitleaks 기본 규칙을 이어 돌리는 흐름</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
 <rect width="1200" height="700" fill="#ffffff"/>
 <text x="20" y="34" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="13" font-weight="700" fill="#64748b" letter-spacing="0.5">① 배치 지점</text>
 <rect x="20" y="50" width="262" height="128" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="34" y="76" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="15" font-weight="700" fill="#0f172a">pre-commit 훅</text>
-<text x="34" y="96" font-family="Consolas, 'JetBrains Mono', monospace" font-size="12.5" fill="#1d4ed8">leakgate staged</text>
-<text x="34" y="115" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">스테이징된 내용(인덱스)을 봄.</text>
-<text x="34" y="134" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">작업 트리의 미완성 파일은 안 봄</text>
+<text x="34" y="76" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="15" font-weight="700" fill="#0f172a">pre-commit · pre-push 훅</text>
+<text x="34" y="96" font-family="Consolas, 'JetBrains Mono', monospace" font-size="12.5" fill="#1d4ed8">leakgate staged · pre-push</text>
+<text x="34" y="115" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">커밋 전엔 스테이징된 내용을,</text>
+<text x="34" y="134" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">push 전엔 원격에 없는 커밋을 봄</text>
 <text x="34" y="153" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">허용 목록도 인덱스의 것을 읽음</text>
 <rect x="20" y="192" width="262" height="148" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
 <text x="34" y="218" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="15" font-weight="700" fill="#0f172a">GitHub Actions</text>
@@ -38,7 +38,7 @@
 <text x="336" y="297" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• PDF 스트림 + 본문 복원</text>
 <text x="336" y="316" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">  (ToUnicode 직접 해석)</text>
 <text x="336" y="335" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• JSON \u · 퍼센트 · 문자 참조</text>
-<text x="336" y="354" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• base64 조각(20자 이상)</text>
+<text x="336" y="354" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• base64 · pickle · SQLite 문자열</text>
 <text x="336" y="373" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• UTF-16 · cp949 를 UTF-8 로</text>
 <text x="336" y="392" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• 오피스 XML 글자만(run 이어 붙임)</text>
 <text x="336" y="411" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">깊이 3 · 파일당 64MB 상한</text>
@@ -50,7 +50,7 @@
 <text x="638" y="133" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• 정적 사이트에서 어느 페이지도</text>
 <text x="638" y="152" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">  참조하지 않는 이미지(경로 풀이)</text>
 <rect x="624" y="192" width="300" height="168" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-<text x="638" y="218" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="15" font-weight="700" fill="#0f172a">내용 (모든 보기에서)</text>
+<text x="638" y="218" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="15" font-weight="700" fill="#0f172a">내용 (모든 보기와 경로에서)</text>
 <text x="638" y="237" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• 거부 목록 용어: 저장소 밖 파일</text>
 <text x="638" y="256" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">  한글은 앞 글자가 한글이면 버림</text>
 <text x="638" y="275" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">  ASCII 는 앞뒤 영숫자 아닐 때만</text>
@@ -60,7 +60,7 @@
 <rect x="624" y="374" width="300" height="108" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
 <text x="638" y="400" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="15" font-weight="700" fill="#0f172a">개인 문서</text>
 <text x="638" y="419" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• 휴대폰·주민번호 중 하나를 포함해</text>
-<text x="638" y="438" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">  개인정보 2종 이상이 한 파일에</text>
+<text x="638" y="438" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">  개인정보 2종 이상(텍스트 보기만)</text>
 <text x="638" y="457" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="12.5" fill="#334155">• 주소·이메일만으로는 막지 않음</text>
 <text x="964" y="34" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="13" font-weight="700" fill="#64748b" letter-spacing="0.5">④ 판정</text>
 <rect x="964" y="50" width="216" height="112" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>

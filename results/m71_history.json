@@ -1,0 +1,994 @@
+{
+ "deny_terms": 10,
+ "base": "m41_left_ctx",
+ "variants": [
+  "m71",
+  "m71_off_paths",
+  "m71_off_hangul_ascii",
+  "m71_off_views",
+  "m71_off_personal_text",
+  "m71_off_binary_norm"
+ ],
+ "repos": {
+  "portfolio": {
+   "commits": 376,
+   "changed_files": 790,
+   "m41_left_ctx": {
+    "commits_flagged": 228,
+    "by_class": {
+     "personal_document": 53,
+     "denylisted_term": 301,
+     "unreferenced_asset": 23
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 52006.8
+   },
+   "m71": {
+    "commits_flagged": 228,
+    "by_class": {
+     "personal_document": 53,
+     "denylisted_term": 301,
+     "unreferenced_asset": 23
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 40504.4
+   },
+   "m71_off_paths": {
+    "commits_flagged": 228,
+    "by_class": {
+     "personal_document": 53,
+     "denylisted_term": 301,
+     "unreferenced_asset": 23
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 40859.4
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 228,
+    "by_class": {
+     "personal_document": 53,
+     "denylisted_term": 301,
+     "unreferenced_asset": 23
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 41325.5
+   },
+   "m71_off_views": {
+    "commits_flagged": 228,
+    "by_class": {
+     "personal_document": 53,
+     "denylisted_term": 301,
+     "unreferenced_asset": 23
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 42981.5
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 228,
+    "by_class": {
+     "personal_document": 53,
+     "denylisted_term": 301,
+     "unreferenced_asset": 23
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 49486.0
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 228,
+    "by_class": {
+     "personal_document": 53,
+     "denylisted_term": 301,
+     "unreferenced_asset": 23
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 43802.5
+   },
+   "wall_s": 349.1
+  },
+  "portfolio-mcp": {
+   "commits": 93,
+   "changed_files": 190,
+   "m41_left_ctx": {
+    "commits_flagged": 27,
+    "by_class": {
+     "internal_address": 1,
+     "denylisted_term": 31
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 261.2
+   },
+   "m71": {
+    "commits_flagged": 27,
+    "by_class": {
+     "internal_address": 1,
+     "denylisted_term": 31
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 303.4
+   },
+   "m71_off_paths": {
+    "commits_flagged": 27,
+    "by_class": {
+     "internal_address": 1,
+     "denylisted_term": 31
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 290.5
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 27,
+    "by_class": {
+     "internal_address": 1,
+     "denylisted_term": 31
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 284.2
+   },
+   "m71_off_views": {
+    "commits_flagged": 27,
+    "by_class": {
+     "internal_address": 1,
+     "denylisted_term": 31
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 295.6
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 27,
+    "by_class": {
+     "internal_address": 1,
+     "denylisted_term": 31
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 296.8
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 27,
+    "by_class": {
+     "internal_address": 1,
+     "denylisted_term": 31
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 311.0
+   },
+   "wall_s": 11.2
+  },
+  "portfolio-rag-agent": {
+   "commits": 139,
+   "changed_files": 817,
+   "m41_left_ctx": {
+    "commits_flagged": 22,
+    "by_class": {
+     "internal_address": 68,
+     "denylisted_term": 130
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 15205.4
+   },
+   "m71": {
+    "commits_flagged": 22,
+    "by_class": {
+     "internal_address": 68,
+     "denylisted_term": 130
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 15981.2
+   },
+   "m71_off_paths": {
+    "commits_flagged": 22,
+    "by_class": {
+     "internal_address": 68,
+     "denylisted_term": 130
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 16260.1
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 22,
+    "by_class": {
+     "internal_address": 68,
+     "denylisted_term": 130
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 15867.3
+   },
+   "m71_off_views": {
+    "commits_flagged": 22,
+    "by_class": {
+     "internal_address": 68,
+     "denylisted_term": 130
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 15629.6
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 22,
+    "by_class": {
+     "internal_address": 68,
+     "denylisted_term": 130
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 16237.0
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 22,
+    "by_class": {
+     "internal_address": 68,
+     "denylisted_term": 130
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 15780.6
+   },
+   "wall_s": 125.5
+  },
+  "llm-release-gate": {
+   "commits": 21,
+   "changed_files": 157,
+   "m41_left_ctx": {
+    "commits_flagged": 1,
+    "by_class": {
+     "denylisted_term": 1
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 357.2
+   },
+   "m71": {
+    "commits_flagged": 1,
+    "by_class": {
+     "denylisted_term": 1
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 389.4
+   },
+   "m71_off_paths": {
+    "commits_flagged": 1,
+    "by_class": {
+     "denylisted_term": 1
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 408.8
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 1,
+    "by_class": {
+     "denylisted_term": 1
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 405.3
+   },
+   "m71_off_views": {
+    "commits_flagged": 1,
+    "by_class": {
+     "denylisted_term": 1
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 363.7
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 1,
+    "by_class": {
+     "denylisted_term": 1
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 422.3
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 1,
+    "by_class": {
+     "denylisted_term": 1
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 397.4
+   },
+   "wall_s": 5.1
+  },
+  "llm-bench": {
+   "commits": 6,
+   "changed_files": 28,
+   "m41_left_ctx": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 5.8
+   },
+   "m71": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 6.9
+   },
+   "m71_off_paths": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 6.7
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 6.6
+   },
+   "m71_off_views": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 6.1
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 6.8
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 7.8
+   },
+   "wall_s": 0.7
+  },
+  "rag-preprocess-bench": {
+   "commits": 4,
+   "changed_files": 89,
+   "m41_left_ctx": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 31.5
+   },
+   "m71": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 36.4
+   },
+   "m71_off_paths": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 34.6
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 36.0
+   },
+   "m71_off_views": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 41.0
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 39.7
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 50.1
+   },
+   "wall_s": 0.8
+  },
+  "pdm-agent": {
+   "commits": 20,
+   "changed_files": 174,
+   "m41_left_ctx": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 60.0
+   },
+   "m71": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 69.0
+   },
+   "m71_off_paths": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 69.9
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 68.6
+   },
+   "m71_off_views": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 72.8
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 66.7
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 74.2
+   },
+   "wall_s": 2.9
+  },
+  "visual-search": {
+   "commits": 26,
+   "changed_files": 104,
+   "m41_left_ctx": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 661.3
+   },
+   "m71": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 98.0
+   },
+   "m71_off_paths": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 87.6
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 90.1
+   },
+   "m71_off_views": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 98.5
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 207.9
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 360.9
+   },
+   "wall_s": 4.5
+  },
+  "demand-forecast": {
+   "commits": 11,
+   "changed_files": 61,
+   "m41_left_ctx": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 26.3
+   },
+   "m71": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 20.8
+   },
+   "m71_off_paths": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 19.2
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 18.7
+   },
+   "m71_off_views": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 18.3
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 20.1
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 21.3
+   },
+   "wall_s": 1.3
+  },
+  "replenish-agent": {
+   "commits": 10,
+   "changed_files": 59,
+   "m41_left_ctx": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 44.4
+   },
+   "m71": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 53.1
+   },
+   "m71_off_paths": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 49.0
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 50.5
+   },
+   "m71_off_views": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 49.4
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 60.6
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 57.7
+   },
+   "wall_s": 1.5
+  },
+  "session-rec": {
+   "commits": 3,
+   "changed_files": 18,
+   "m41_left_ctx": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 5.9
+   },
+   "m71": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 6.0
+   },
+   "m71_off_paths": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 7.6
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 7.7
+   },
+   "m71_off_views": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 8.2
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 7.8
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 0,
+    "by_class": {},
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 7.2
+   },
+   "wall_s": 0.4
+  },
+  "leak-gate": {
+   "commits": 11,
+   "changed_files": 80,
+   "m41_left_ctx": {
+    "commits_flagged": 9,
+    "by_class": {
+     "personal_document": 7,
+     "internal_address": 18
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 32.7
+   },
+   "m71": {
+    "commits_flagged": 9,
+    "by_class": {
+     "personal_document": 7,
+     "internal_address": 18
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 38.5
+   },
+   "m71_off_paths": {
+    "commits_flagged": 9,
+    "by_class": {
+     "personal_document": 7,
+     "internal_address": 18
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 39.5
+   },
+   "m71_off_hangul_ascii": {
+    "commits_flagged": 9,
+    "by_class": {
+     "personal_document": 7,
+     "internal_address": 18
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 40.8
+   },
+   "m71_off_views": {
+    "commits_flagged": 9,
+    "by_class": {
+     "personal_document": 7,
+     "internal_address": 18
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 38.5
+   },
+   "m71_off_personal_text": {
+    "commits_flagged": 9,
+    "by_class": {
+     "personal_document": 7,
+     "internal_address": 18
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 36.3
+   },
+   "m71_off_binary_norm": {
+    "commits_flagged": 9,
+    "by_class": {
+     "personal_document": 7,
+     "internal_address": 18
+    },
+    "dropped_vs_base": {},
+    "added_vs_base": {},
+    "commits_only_base": 0,
+    "commits_only_variant": 0,
+    "ms": 35.9
+   },
+   "wall_s": 1.5
+  }
+ },
+ "total": {
+  "commits": 720,
+  "m41_left_ctx": {
+   "commits_flagged": 287,
+   "commits_only_base": 0,
+   "commits_only_variant": 0,
+   "ms": 68698.5,
+   "dropped_vs_base": {},
+   "added_vs_base": {}
+  },
+  "m71": {
+   "commits_flagged": 287,
+   "commits_only_base": 0,
+   "commits_only_variant": 0,
+   "ms": 57507.1,
+   "dropped_vs_base": {},
+   "added_vs_base": {}
+  },
+  "m71_off_paths": {
+   "commits_flagged": 287,
+   "commits_only_base": 0,
+   "commits_only_variant": 0,
+   "ms": 58132.9,
+   "dropped_vs_base": {},
+   "added_vs_base": {}
+  },
+  "m71_off_hangul_ascii": {
+   "commits_flagged": 287,
+   "commits_only_base": 0,
+   "commits_only_variant": 0,
+   "ms": 58201.3,
+   "dropped_vs_base": {},
+   "added_vs_base": {}
+  },
+  "m71_off_views": {
+   "commits_flagged": 287,
+   "commits_only_base": 0,
+   "commits_only_variant": 0,
+   "ms": 59603.2,
+   "dropped_vs_base": {},
+   "added_vs_base": {}
+  },
+  "m71_off_personal_text": {
+   "commits_flagged": 287,
+   "commits_only_base": 0,
+   "commits_only_variant": 0,
+   "ms": 66888.0,
+   "dropped_vs_base": {},
+   "added_vs_base": {}
+  },
+  "m71_off_binary_norm": {
+   "commits_flagged": 287,
+   "commits_only_base": 0,
+   "commits_only_variant": 0,
+   "ms": 60906.6,
+   "dropped_vs_base": {},
+   "added_vs_base": {}
+  }
+ }
+}

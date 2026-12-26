@@ -116,16 +116,22 @@ def _in_text(data: bytes, i: int, j: int) -> bool:
     return _texty(data[max(0, i - CTX):i], True) or _texty(data[j:j + CTX], False)
 
 
-def term_hit_m41(data: bytes, term: bytes, lowered: bytes | None, hangul: str, raw: str) -> bool:
-    """M3.1 의 term_hit_ci 에 한글 경계(hangul)와 원본 바이트 조건(raw)을 더한 것."""
+def term_hit_m41(data: bytes, term: bytes, lowered: bytes | None, hangul: str, raw: str,
+                 hangul_ascii: bool = True) -> bool:
+    """M3.1 의 term_hit_ci 에 한글 경계(hangul)와 원본 바이트 조건(raw)을 더한 것.
+
+    hangul_ascii=False(M7.1): 한글 용어의 한글 쪽 끝에서는 '_'·ASCII 영숫자를 경계로 보지 않는다
+    ('메모_<용어>.md', '<용어>v2'). 용어 끝이 ASCII 글자인 쪽은 그대로 ASCII 경계를 본다."""
     if not term.isascii():
         lead = _is_syllable(term[:3].decode("utf-8", "ignore")[:1] or "x")
         tail = _is_syllable(term[-3:].decode("utf-8", "ignore")[-1:] or "x")
+        chk_before = hangul_ascii or term[0] in _ALNUM_W
+        chk_after = hangul_ascii or term[-1] in _ALNUM_W
         start = 0
         while (i := data.find(term, start)) != -1:
             j = i + len(term)
             start = i + 1
-            if (i and data[i - 1] in _ALNUM_W) or (j < len(data) and data[j] in _ALNUM_W):
+            if (chk_before and i and data[i - 1] in _ALNUM_W) or (chk_after and j < len(data) and data[j] in _ALNUM_W):
                 continue  # git grep -w 와 같은 ASCII 경계(M0)
             if lead and _hangul_before(data, i):
                 continue
@@ -197,7 +203,10 @@ def check_content(
     version_ctx: bool = False,
     hangul: str = "left",
     raw: str = "ctx",
+    hangul_ascii: bool = True,
+    paths: bool = False,
 ) -> list[Finding]:
+    """paths(M7.1): 바뀐 파일의 경로에도 용어와 사설 IP 를 적용한다(파일 이름 속 고객사명·주소)."""
     if ip == "strict":
         def find_ips(v: bytes) -> Iterator[str]:
             return strict_ips(v, version_ctx)
@@ -224,13 +233,25 @@ def check_content(
                 if t in seen_terms:
                     continue
                 if term == "m41":
-                    hit = term_hit_m41(v, tb, low, hangul, raw)
+                    hit = term_hit_m41(v, tb, low, hangul, raw, hangul_ascii)
                 elif term == "ci":
                     hit = term_hit_ci(v, tb, low)
                 else:
                     hit = git_word_hit(v, tb)
                 if hit:
                     out.append(Finding("denylisted_term", p, f"{where} {t}"))
+                    seen_terms.add(t)
+        if paths:
+            pb = p.encode("utf-8", "surrogatepass")
+            if not seen_ip:
+                for hit in strict_ips(pb, version_ctx):
+                    out.append(Finding("internal_address", p, f"경로 {hit}"))
+                    seen_ip = True
+                    break
+            plow = pb.lower()
+            for t, tb in terms:
+                if t not in seen_terms and term_hit_m41(pb, tb, plow, hangul, "none", hangul_ascii):
+                    out.append(Finding("denylisted_term", p, f"경로 {t}"))
                     seen_terms.add(t)
         # 파일당 사유별 한 건씩만 보고한다(같은 값이 여러 보기에 반복돼 나오므로)
     return out

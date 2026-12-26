@@ -23,7 +23,7 @@ import zipfile
 from pathlib import Path
 from urllib.parse import quote
 
-from leakgate.gate import GATE
+from leakgate.gate import DETECTORS
 from leakgate.rules.content import strict_ips
 from leakgate.rules.decode import decode_all
 
@@ -116,14 +116,23 @@ def artifact_of(rel: str) -> str:
     return rel
 
 
-def leakgate_found(path: str, data: bytes, c: dict[str, str]) -> set[str]:
+def leakgate_found(path: str, data: bytes, c: dict[str, str], det: str = "m41_left_ctx") -> set[str]:
+    """det 탐지기가 이 파일에서 찾은 카나리아. 용어는 탐지기 결과로, IP 는 파일당 하나만 보고하므로
+    탐지기가 IP 를 하나라도 냈을 때 같은 보기(M7.1 이면 pickle·SQLite 보기와 경로 포함)를 같은 IP 함수로 전부 나열한다."""
     terms = {v: k for k, v in c.items() if not k.endswith(".ip")}
     ips = {v: k for k, v in c.items() if k.endswith(".ip")}
     files = {path: data}
-    found = {terms[f.detail.rsplit(" ", 1)[-1]] for f in GATE(files, [path], list(terms))
+    fs = DETECTORS[det](files, [path], list(terms))
+    found = {terms[f.detail.rsplit(" ", 1)[-1]] for f in fs
              if f.cls == "denylisted_term" and f.detail.rsplit(" ", 1)[-1] in terms}
-    # 게이트는 파일당 IP 하나만 보고하므로, 같은 해제 보기와 같은 IP 함수로 전부 나열한다
-    for _, v in decode_all(files, [path], pdf_text=True, normalize=True)[path]:
+    if not any(f.cls == "internal_address" for f in fs):
+        return found
+    m71 = det.startswith("m71")
+    vs = decode_all(files, [path], pdf_text=True, normalize=True, m71=m71 and det != "m71_off_views",
+                    skip_bn=m71 and det != "m71_off_binary_norm")[path]
+    if m71 and det != "m71_off_paths":
+        vs = vs + [("path", path.encode("utf-8"))]
+    for _, v in vs:
         found |= {ips[ip] for ip in strict_ips(v, version_ctx=True) if ip in ips}
     return found
 
@@ -155,6 +164,8 @@ def main() -> int:
     ap.add_argument("--rag", required=True)
     ap.add_argument("--work")
     ap.add_argument("--out", default="results/m7_canary.json")
+    ap.add_argument("--detectors", default="m41_left_ctx",
+                    help="쉼표로 여럿. 첫 번째가 표의 leak-gate 열, 전부 results 의 by_detector 에 기록(M7.1)")
     a = ap.parse_args()
     rag = Path(a.rag).resolve()
     work = Path(a.work or tempfile.mkdtemp(prefix="lg_m7_work_")).resolve()
@@ -183,12 +194,16 @@ def main() -> int:
     for n, ids in spec["source_files"].items():
         oracle["source:" + SOURCE_LABEL[n]] = set(ids)
 
-    lg: dict[str, set[str]] = {}
+    dets = a.detectors.split(",")
+    per: dict[str, dict[str, set[str]]] = {d: {} for d in dets}
     for f in sorted(p for p in work.rglob("*") if p.is_file()):
         rel = f.relative_to(work).as_posix()
         if not (rel.startswith("docs/") or rel.startswith("out/")):
             continue
-        lg.setdefault(artifact_of(rel), set()).update(leakgate_found(rel, f.read_bytes(), c))
+        data = f.read_bytes()
+        for d in dets:
+            per[d].setdefault(artifact_of(rel), set()).update(leakgate_found(rel, data, c, d))
+    lg = per[dets[0]]
     gl = gitleaks_found(work, c)
 
     order = [k for k in oracle if k.startswith("source:")] + [
@@ -211,7 +226,18 @@ def main() -> int:
     print("\n자리별 정답에 남은 파생물 수(파생물", len(derived), "개 중, h/a/ip)")
     for p, v in by_place.items():
         print(f"  {p}: {v['h']}/{v['a']}/{v['ip']}")
-    Path(a.out).write_text(json.dumps({"canaries": len(c), "places": PLACES, "artifacts": rows, "by_place": by_place},
+    by_det = {}
+    for d in dets:
+        src = [k for k in order if k.startswith("source:")]
+        tot = lambda ks: sum(len(oracle.get(k, set())) for k in ks)
+        hit = lambda ks: sum(len(per[d].get(k, set()) & oracle.get(k, set())) for k in ks)
+        fp = sum(len(per[d].get(k, set()) - oracle.get(k, set())) for k in order)
+        miss = {k: sorted(oracle.get(k, set()) - per[d].get(k, set())) for k in order
+                if oracle.get(k, set()) - per[d].get(k, set())}
+        by_det[d] = {"source": [hit(src), tot(src)], "derived": [hit(derived), tot(derived)], "fp": fp, "miss": miss}
+        print(f"{d}: 원본 {hit(src)}/{tot(src)} · 파생물 {hit(derived)}/{tot(derived)} · 오탐 {fp}")
+    Path(a.out).write_text(json.dumps({"canaries": len(c), "places": PLACES, "artifacts": rows, "by_place": by_place,
+                                       "by_detector": by_det},
                                       ensure_ascii=False, indent=1), encoding="utf-8")
     if not a.work:
         shutil.rmtree(work, ignore_errors=True)

@@ -17,6 +17,7 @@ import json
 import os
 import re
 import shlex
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -165,6 +166,54 @@ def check_range(repo: Path, spec: str, deny: Sequence[str],
     return out, warns
 
 
+ZERO = "0" * 40
+
+
+def pre_push_revs(repo: Path, lines: Iterable[str]) -> tuple[str | None, list[str]]:
+    """pre-push 훅 표준 입력('<로컬 ref> <로컬 sha> <원격 ref> <원격 sha>' 줄)에서 원격에 아직 없는 커밋(오래된 순).
+
+    원격 sha 가 있고 로컬에 있으면 그 이후만, 새 브랜치(0)나 로컬에 없는 sha 면 어느 원격 추적 ref 에도 없는 커밋 전부.
+    pre-commit 훅이 돌지 않은 커밋(옛 백업 브랜치, --no-verify, 다른 곳에서 만든 커밋)을 여기서 잡는다(M7.1)."""
+    revs: list[str] = []
+    base = None
+    for ln in lines:
+        parts = ln.split()
+        if len(parts) != 4:
+            continue
+        _lref, lsha, _rref, rsha = parts
+        if set(lsha) == {"0"}:
+            continue  # 원격 브랜치 삭제
+        known = set(rsha) != {"0"} and subprocess.run(
+            ["git", "cat-file", "-e", rsha + "^{commit}"], cwd=repo, capture_output=True).returncode == 0
+        if known:
+            new = git(repo, "rev-list", "--reverse", f"{rsha}..{lsha}").decode().split()
+            base = base or rsha
+        else:
+            new = git(repo, "rev-list", "--reverse", lsha, "--not", "--remotes").decode().split()
+        revs += [r for r in new if r not in revs]
+    return base, revs
+
+
+def check_push(repo: Path, lines: Iterable[str], deny: Sequence[str]) -> tuple[dict[str, list[Finding]], list[str]]:
+    base, revs = pre_push_revs(repo, lines)
+    out: dict[str, list[Finding]] = {}
+    if not revs:
+        return out, []
+    blobs = Blobs(repo)
+    try:
+        first_parent = git(repo, "rev-parse", "-q", "--verify", revs[0] + "^", check=False).decode().strip() or None
+        allow_raw = read_at(repo, base or first_parent or revs[0], ALLOW_FILE, blobs) or b""
+        rules, warns = parse_allow(allow_raw.decode("utf-8", "replace"))
+        for rev in revs:
+            files, ch, _ = commit_input(repo, rev, blobs)
+            fs = [f for f in GATE(files, ch, deny) if not allowed(f, rules, files)]
+            if fs:
+                out[rev] = fs
+    finally:
+        blobs.close()
+    return out, warns
+
+
 # ---------- Claude Code 훅 ----------
 
 _SPLIT = re.compile(r"&&|\|\||[;|\n]")
@@ -265,6 +314,12 @@ PYTHONPATH="{src}${{PYTHONPATH:+{sep}$PYTHONPATH}}" exec "{py}" -m leakgate stag
 """
 
 # --gitleaks: 비밀값 형식(API 키·토큰)은 gitleaks 기본 규칙에 맡긴다(README M6.1). 실행 파일이 없으면 막는다(오류는 막음)
+# pre-push: git 이 '<원격 이름> <주소>' 를 인자로, 보낼 ref 들을 표준 입력으로 준다
+HOOK_PUSH = """#!/bin/sh
+# leak-gate pre-push 훅(python -m leakgate install-hook --pre-push 로 설치)
+PYTHONPATH="{src}${{PYTHONPATH:+{sep}$PYTHONPATH}}" exec "{py}" -m leakgate pre-push "$@"
+"""
+
 HOOK_GL = """#!/bin/sh
 # leak-gate pre-commit 훅 + gitleaks(python -m leakgate install-hook --gitleaks 로 설치)
 PYTHONPATH="{src}${{PYTHONPATH:+{sep}$PYTHONPATH}}" "{py}" -m leakgate staged || exit $?
@@ -277,11 +332,11 @@ exec "$GL" git --pre-commit --staged --redact -v --no-banner -l warn
 """
 
 
-def install_hook(repo: Path, force: bool, gitleaks: str | None = None) -> int:
+def install_hook(repo: Path, force: bool, gitleaks: str | None = None, pre_push: bool = False) -> int:
     hooks = Path(git(repo, "rev-parse", "--git-path", "hooks").decode().strip())
     if not hooks.is_absolute():
         hooks = repo / hooks
-    target = hooks / "pre-commit"
+    target = hooks / ("pre-push" if pre_push else "pre-commit")
     if target.exists() and not force:
         print(f"이미 훅이 있음: {target} (--force 로 덮어씀)", file=sys.stderr)
         return 2
@@ -291,7 +346,10 @@ def install_hook(repo: Path, force: bool, gitleaks: str | None = None) -> int:
     hooks.mkdir(parents=True, exist_ok=True)
     src = Path(__file__).resolve().parents[1].as_posix()
     kw = {"src": src, "py": Path(sys.executable).as_posix(), "sep": os.pathsep}
-    text = HOOK_GL.format(gl=Path(gitleaks).resolve().as_posix(), **kw) if gitleaks else HOOK.format(**kw)
+    if pre_push:
+        text = HOOK_PUSH.format(**kw)
+    else:
+        text = HOOK_GL.format(gl=Path(gitleaks).resolve().as_posix(), **kw) if gitleaks else HOOK.format(**kw)
     target.write_text(text, encoding="utf-8", newline="\n")
     target.chmod(0o755)
     print(f"설치함: {target}")
@@ -311,15 +369,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("spec", help="<이전>..<이후> 또는 커밋 하나")
     r.add_argument("--show", action="store_true", help="값을 보여 준다(공개 CI 에서는 쓰지 말 것)")
     sub.add_parser("claude-hook")
+    pp = sub.add_parser("pre-push", help="git pre-push 훅이 부름(표준 입력으로 보낼 ref)")
+    pp.add_argument("remote", nargs="?")
+    pp.add_argument("url", nargs="?")
     i = sub.add_parser("install-hook")
     i.add_argument("repo", nargs="?", default=".")
     i.add_argument("--force", action="store_true")
+    i.add_argument("--pre-push", action="store_true", help="pre-commit 대신 pre-push 훅을 설치(M7.1)")
     i.add_argument("--gitleaks", help="gitleaks 실행 파일 경로. 주면 leak-gate 통과 뒤 gitleaks 기본 규칙도 돌린다")
     a = ap.parse_args(argv)
 
     try:
         if a.cmd == "install-hook":
-            return install_hook(repo_root(Path(a.repo)), a.force, a.gitleaks)
+            return install_hook(repo_root(Path(a.repo)), a.force, a.gitleaks, a.pre_push)
         deny = load_deny(a.deny)
         if a.cmd == "claude-hook":
             code, msg = claude_hook(sys.stdin.read(), deny)
@@ -327,6 +389,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(msg, file=sys.stderr, end="")
             return code
         repo = repo_root()
+        if a.cmd == "pre-push":
+            repo = repo_root()
+            found, warns = check_push(repo, sys.stdin.read().splitlines(), deny)
+            for w in warns:
+                print(f"leak-gate: 허용 목록 경고: {w}", file=sys.stderr)
+            if found:
+                for rev, fs in found.items():
+                    report(f"push 할 커밋 {rev[:7]}", fs, deny, mask=False)
+                print("leak-gate: push 를 막음. 위 커밋을 고치거나 해당 브랜치를 보내지 마세요", file=sys.stderr)
+                return 1
+            return 0
         if a.cmd == "staged":
             fs, warns = check_staged(repo, deny, worktree=a.all)
             for w in warns:

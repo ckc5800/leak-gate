@@ -6,6 +6,9 @@
 - PDF 본문: pdftext.extract_text 로 글리프 번호를 글자로 되돌린 보기를 더한다(M3).
 - normalize(M3.1, 홀드아웃 v1 보완): UTF-8 이 아닌 텍스트(UTF-16·cp949), 오피스 XML 의 글자만 보기,
   HTML·XML 문자 참조, base64 조각을 푼 보기를 더한다.
+- m71(M7.1, 카나리아·추가 점검 보완): pickle(프로토콜 2 이상)의 문자열 인자를 pickletools 로 뽑은 보기(실행하지 않음),
+  SQLite 파일을 메모리에서 열어 텍스트 셀과 그 안의 pickle 문자열을 모은 보기를 더하고,
+  이진 컨테이너(서명으로 판별)의 원본 바이트에는 정규화 보기(\\u·퍼센트·문자 참조·base64)를 만들지 않는다.
 
 압축 폭탄 대비로 깊이와 풀어낸 총량에 상한을 둔다. 상한을 넘으면 거기서 멈추고
 그때까지 만든 보기만 검사한다(한계: 상한 밖은 못 본다, README M2).
@@ -15,7 +18,9 @@ from __future__ import annotations
 import base64
 import html
 import io
+import pickletools
 import re
+import sqlite3
 import zipfile
 import zlib
 from typing import Iterator
@@ -131,10 +136,11 @@ def _pdf_streams(data: bytes, budget: _Budget) -> Iterator[tuple[str, bytes]]:
             return
 
 
-def views(data: bytes, where: str = "", pdf_text: bool = True, normalize: bool = False) -> Iterator[tuple[str, bytes]]:
+def views(data: bytes, where: str = "", pdf_text: bool = True, normalize: bool = False,
+          m71: bool = False, skip_bn: bool | None = None) -> Iterator[tuple[str, bytes]]:
     """(위치, 바이트) 보기들. 위치는 'a.docx!word/document.xml' 처럼 컨테이너 경로를 이어 붙인다."""
     budget = _Budget()
-    yield from _walk(data, where, 0, budget, pdf_text, normalize)
+    yield from _walk(data, where, 0, budget, pdf_text, normalize, m71, skip_bn)
 
 
 def alt_text(data: bytes) -> tuple[str, bytes] | None:
@@ -219,10 +225,91 @@ def _text_views(data: bytes, where: str, budget: _Budget, normalize: bool, b64: 
             yield from _text_views(d, where + "|b64", budget, normalize, b64=False)
 
 
+MAX_SQLITE = 64 * 1024 * 1024
+MAX_CELLS = 500_000
+
+
+def pickle_strings(data: bytes, budget: _Budget | None = None) -> bytes | None:
+    """pickle 의 문자열·바이트 인자를 줄 단위로 모은다. pickletools.genops 는 명령을 읽기만 하고 실행하지 않는다."""
+    out: list[bytes] = []
+    try:
+        for _op, arg, _pos in pickletools.genops(io.BytesIO(data)):
+            if isinstance(arg, str):
+                b = arg.encode("utf-8", "surrogatepass")
+            elif isinstance(arg, (bytes, bytearray)) and len(arg) >= 4:
+                b = bytes(arg)
+                if b[:1] == b"\x80":
+                    b = pickle_strings(b, budget) or b""
+            else:
+                continue
+            if budget is not None and not budget.take(len(b)):
+                break
+            out.append(b)
+    except Exception:  # 잘리거나 다른 형식이면 거기까지 모은 것만 쓴다
+        pass
+    return b"\n".join(out) if out else None
+
+
+def _is_pickle(data: bytes) -> bool:
+    return data[:1] == b"\x80" and data[1:2] in (b"\x02", b"\x03", b"\x04", b"\x05")
+
+
+def sqlite_text(data: bytes, budget: _Budget) -> bytes | None:
+    """SQLite 파일을 메모리에서 열어 텍스트 셀과 BLOB 안의 pickle 문자열·UTF-8 텍스트를 모은다."""
+    if len(data) > MAX_SQLITE:
+        return None
+    out: list[bytes] = []
+    try:
+        con = sqlite3.connect(":memory:")
+        con.deserialize(data)
+        con.execute("PRAGMA query_only = 1")
+        tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+        cells = 0
+        for t in tables:
+            for row in con.execute(f'SELECT * FROM "{t.replace(chr(34), chr(34) * 2)}"'):
+                for v in row:
+                    cells += 1
+                    if isinstance(v, str):
+                        b = v.encode("utf-8", "surrogatepass")
+                    elif isinstance(v, bytes):
+                        if _is_pickle(v):
+                            b = pickle_strings(v, budget) or b""
+                        else:
+                            try:
+                                b = v.decode("utf-8").encode("utf-8")
+                            except UnicodeDecodeError:
+                                continue
+                    else:
+                        continue
+                    if b and budget.take(len(b)):
+                        out.append(b)
+                if cells > MAX_CELLS:
+                    break
+        con.close()
+    except (sqlite3.Error, ValueError, MemoryError):
+        pass
+    return b"\n".join(out) if out else None
+
+
 def _walk(data: bytes, where: str, depth: int, budget: _Budget, pdf_text: bool,
-          normalize: bool = False) -> Iterator[tuple[str, bytes]]:
+          normalize: bool = False, m71: bool = False, skip_bn: bool | None = None) -> Iterator[tuple[str, bytes]]:
+    """m71: pickle·SQLite 보기, skip_bn: 이진 원본 정규화 끄기(기본은 m71 과 같음)."""
+    skip_bn = m71 if skip_bn is None else skip_bn
     yield where, data
-    yield from _text_views(data, where, budget, normalize)
+    binary = skip_bn and data.startswith(_BINARY_MAGIC)
+    if not binary:
+        yield from _text_views(data, where, budget, normalize)
+    if m71 and depth < MAX_DEPTH:
+        if _is_pickle(data):
+            t = pickle_strings(data, budget)
+            if t is not None:
+                yield f"{where}!pickle", t
+                yield from _text_views(t, f"{where}!pickle", budget, normalize)
+        elif data.startswith(b"SQLite format 3\x00"):
+            t = sqlite_text(data, budget)
+            if t is not None:
+                yield f"{where}!sqlite", t
+                yield from _text_views(t, f"{where}!sqlite", budget, normalize)
     if normalize:
         alt = alt_text(data)
         if alt is not None:
@@ -233,14 +320,14 @@ def _walk(data: bytes, where: str, depth: int, budget: _Budget, pdf_text: bool,
         return
     if data[:4] == b"PK\x03\x04":
         for name, sub in _zip_members(data, budget):
-            yield from _walk(sub, f"{where}!{name}", depth + 1, budget, pdf_text, normalize)
+            yield from _walk(sub, f"{where}!{name}", depth + 1, budget, pdf_text, normalize, m71, skip_bn)
     elif data[:2] == b"\x1f\x8b":
         out = _inflate(data, 16 + zlib.MAX_WBITS, budget)
         if out is not None:
-            yield from _walk(out, f"{where}!gz", depth + 1, budget, pdf_text, normalize)
+            yield from _walk(out, f"{where}!gz", depth + 1, budget, pdf_text, normalize, m71, skip_bn)
     elif data[:5] == b"%PDF-":
         for name, sub in _pdf_streams(data, budget):
-            yield from _walk(sub, f"{where}!{name}", depth + 1, budget, pdf_text, normalize)
+            yield from _walk(sub, f"{where}!{name}", depth + 1, budget, pdf_text, normalize, m71, skip_bn)
         if pdf_text:
             # 한국어 PDF 는 스트림을 풀어도 글리프 번호뿐이다. ToUnicode 로 본문을 되살린 보기를 더한다(M3)
             text = extract_text(data, lambda raw: _inflate(raw, zlib.MAX_WBITS, budget))
@@ -248,6 +335,8 @@ def _walk(data: bytes, where: str, depth: int, budget: _Budget, pdf_text: bool,
                 yield f"{where}!text", text.encode("utf-8")
 
 
-def decode_all(files, changed, pdf_text: bool = True, normalize: bool = False) -> dict[str, list[tuple[str, bytes]]]:
+def decode_all(files, changed, pdf_text: bool = True, normalize: bool = False,
+               m71: bool = False, skip_bn: bool | None = None) -> dict[str, list[tuple[str, bytes]]]:
     """바뀐 파일마다 보기 목록. 게이트가 한 번 풀어 내용 규칙들이 나눠 쓴다."""
-    return {p: list(views(files.get(p, b""), p, pdf_text=pdf_text, normalize=normalize)) for p in changed}
+    return {p: list(views(files.get(p, b""), p, pdf_text=pdf_text, normalize=normalize, m71=m71, skip_bn=skip_bn))
+            for p in changed}
