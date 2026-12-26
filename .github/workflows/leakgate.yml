@@ -1,0 +1,22 @@
+# 커밋 유출 게이트(M5): push·PR 로 들어온 커밋을 하나씩 검사한다.
+# 공개 저장소의 로그는 누구나 보므로 값은 가려서 찍는다(range 기본). 거부 목록은 저장소 비밀값에서 읽고, 없으면 용어 규칙만 빠진다.
+name: leak-gate
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 범위 검사
+        env:
+          LEAKGATE_DENYLIST: ${{ secrets.LEAKGATE_DENYLIST }}
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          AFTER: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: PYTHONPATH=src python -m leakgate range "$BEFORE..$AFTER"
