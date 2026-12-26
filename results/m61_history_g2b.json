@@ -1,0 +1,268 @@
+{
+ "deny_terms": 10,
+ "repos": {
+  "portfolio": {
+   "commits": 376,
+   "leakgate": {
+    "commits": 228,
+    "files": 16,
+    "s": 80.0
+   },
+   "G2b": {
+    "commits": 11,
+    "both_commits": 11,
+    "files": 1,
+    "by_rule": {
+     "lg-denylist-ascii": 17
+    },
+    "s": 143.8,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {
+     "denylisted_term": [
+      1,
+      4
+     ],
+     "personal_document": [
+      0,
+      5
+     ],
+     "unreferenced_asset": [
+      0,
+      7
+     ]
+    }
+   }
+  },
+  "portfolio-mcp": {
+   "commits": 93,
+   "leakgate": {
+    "commits": 27,
+    "files": 4,
+    "s": 7.2
+   },
+   "G2b": {
+    "commits": 4,
+    "both_commits": 4,
+    "files": 4,
+    "by_rule": {
+     "lg-denylist-ascii": 13,
+     "lg-private-ip": 3
+    },
+    "s": 0.8,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {
+     "denylisted_term": [
+      3,
+      3
+     ],
+     "internal_address": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "portfolio-rag-agent": {
+   "commits": 139,
+   "leakgate": {
+    "commits": 22,
+    "files": 119,
+    "s": 22.0
+   },
+   "G2b": {
+    "commits": 34,
+    "both_commits": 22,
+    "files": 121,
+    "by_rule": {
+     "generic-api-key": 28,
+     "lg-denylist-ascii": 3548,
+     "curl-auth-header": 2,
+     "lg-private-ip": 1124
+    },
+    "s": 4.6,
+    "only_gitleaks_commits": 12,
+    "lg_files_covered_by_class": {
+     "denylisted_term": [
+      62,
+      62
+     ],
+     "internal_address": [
+      57,
+      57
+     ]
+    }
+   }
+  },
+  "llm-release-gate": {
+   "commits": 21,
+   "leakgate": {
+    "commits": 1,
+    "files": 1,
+    "s": 2.4
+   },
+   "G2b": {
+    "commits": 1,
+    "both_commits": 1,
+    "files": 1,
+    "by_rule": {
+     "lg-denylist-hangul": 1
+    },
+    "s": 1.0,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {
+     "denylisted_term": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "llm-bench": {
+   "commits": 6,
+   "leakgate": {
+    "commits": 0,
+    "files": 0,
+    "s": 0.4
+   },
+   "G2b": {
+    "commits": 0,
+    "both_commits": 0,
+    "files": 0,
+    "by_rule": {},
+    "s": 0.7,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {}
+   }
+  },
+  "rag-preprocess-bench": {
+   "commits": 4,
+   "leakgate": {
+    "commits": 0,
+    "files": 0,
+    "s": 0.4
+   },
+   "G2b": {
+    "commits": 0,
+    "both_commits": 0,
+    "files": 0,
+    "by_rule": {},
+    "s": 0.8,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {}
+   }
+  },
+  "pdm-agent": {
+   "commits": 20,
+   "leakgate": {
+    "commits": 0,
+    "files": 0,
+    "s": 1.7
+   },
+   "G2b": {
+    "commits": 0,
+    "both_commits": 0,
+    "files": 0,
+    "by_rule": {},
+    "s": 0.8,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {}
+   }
+  },
+  "visual-search": {
+   "commits": 26,
+   "leakgate": {
+    "commits": 0,
+    "files": 0,
+    "s": 2.5
+   },
+   "G2b": {
+    "commits": 0,
+    "both_commits": 0,
+    "files": 0,
+    "by_rule": {},
+    "s": 0.8,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {}
+   }
+  },
+  "demand-forecast": {
+   "commits": 11,
+   "leakgate": {
+    "commits": 0,
+    "files": 0,
+    "s": 0.9
+   },
+   "G2b": {
+    "commits": 0,
+    "both_commits": 0,
+    "files": 0,
+    "by_rule": {},
+    "s": 0.8,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {}
+   }
+  },
+  "replenish-agent": {
+   "commits": 10,
+   "leakgate": {
+    "commits": 0,
+    "files": 0,
+    "s": 0.8
+   },
+   "G2b": {
+    "commits": 0,
+    "both_commits": 0,
+    "files": 0,
+    "by_rule": {},
+    "s": 0.7,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {}
+   }
+  },
+  "session-rec": {
+   "commits": 3,
+   "leakgate": {
+    "commits": 0,
+    "files": 0,
+    "s": 0.2
+   },
+   "G2b": {
+    "commits": 0,
+    "both_commits": 0,
+    "files": 0,
+    "by_rule": {},
+    "s": 0.7,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {}
+   }
+  },
+  "leak-gate": {
+   "commits": 11,
+   "leakgate": {
+    "commits": 9,
+    "files": 16,
+    "s": 0.9
+   },
+   "G2b": {
+    "commits": 6,
+    "both_commits": 6,
+    "files": 10,
+    "by_rule": {
+     "lg-private-ip": 56
+    },
+    "s": 0.9,
+    "only_gitleaks_commits": 0,
+    "lg_files_covered_by_class": {
+     "internal_address": [
+      10,
+      10
+     ],
+     "personal_document": [
+      4,
+      6
+     ]
+    }
+   }
+  }
+ }
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -142,6 +143,28 @@ def test_install_hook(repo):
 
     assert main(["install-hook"]) == 2   # 있으면 덮어쓰지 않음
     assert main(["install-hook", "--force"]) == 0
+
+
+def test_install_hook_with_gitleaks(repo, tmp_path):
+    hook_file = repo / ".git" / "hooks" / "pre-commit"
+    assert main(["install-hook", "--gitleaks", str(tmp_path / "없음.exe")]) == 2 and not hook_file.exists()
+    fake = tmp_path / "gitleaks.exe"
+    fake.write_bytes(b"")
+    assert main(["install-hook", "--gitleaks", str(fake)]) == 0
+    text = hook_file.read_text(encoding="utf-8")
+    # leak-gate 가 먼저 돌고 실패하면 그 코드로 끝난다. gitleaks 는 그 뒤에
+    lg, gl = text.index("-m leakgate staged || exit $?"), text.index("git --pre-commit --staged")
+    assert lg < gl and fake.resolve().as_posix() in text and "exit 2" in text
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="sh 없음")
+def test_gitleaks_hook_fails_closed_when_exe_missing(repo, tmp_path):
+    fake = tmp_path / "gitleaks.exe"
+    fake.write_bytes(b"")
+    assert main(["install-hook", "--gitleaks", str(fake)]) == 0
+    fake.unlink()
+    p = subprocess.run(["sh", ".git/hooks/pre-commit"], cwd=repo, capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 2 and "gitleaks" in p.stderr
 
 
 def test_error_blocks_instead_of_passing(tmp_path, monkeypatch):

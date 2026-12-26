@@ -1,0 +1,656 @@
+{
+ "m0": {
+  "leak-gate": {
+   "caught": 27,
+   "positives": 27,
+   "fp": 0,
+   "clean": 22,
+   "per_class": {
+    "path_pollution": [
+     6,
+     6
+    ],
+    "personal_document": [
+     4,
+     4
+    ],
+    "unreferenced_asset": [
+     3,
+     3
+    ],
+    "denylisted_term": [
+     9,
+     9
+    ],
+    "internal_address": [
+     5,
+     5
+    ]
+   },
+   "flagged_ids": [
+    "A1",
+    "A2",
+    "A3",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "I1",
+    "I2",
+    "I3",
+    "I4",
+    "I5",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9"
+   ]
+  },
+  "gitleaks G0": {
+   "caught": 0,
+   "positives": 27,
+   "fp": 0,
+   "clean": 22,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     4
+    ],
+    "unreferenced_asset": [
+     0,
+     3
+    ],
+    "denylisted_term": [
+     0,
+     9
+    ],
+    "internal_address": [
+     0,
+     5
+    ]
+   },
+   "flagged_ids": []
+  },
+  "gitleaks G1": {
+   "caught": 11,
+   "positives": 27,
+   "fp": 3,
+   "clean": 22,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     4
+    ],
+    "unreferenced_asset": [
+     0,
+     3
+    ],
+    "denylisted_term": [
+     7,
+     9
+    ],
+    "internal_address": [
+     4,
+     5
+    ]
+   },
+   "flagged_ids": [
+    "I1",
+    "I2",
+    "I3",
+    "I5",
+    "NI1",
+    "NI2",
+    "NT1",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T6",
+    "T8",
+    "T9"
+   ]
+  },
+  "gitleaks G2": {
+   "caught": 11,
+   "positives": 27,
+   "fp": 0,
+   "clean": 22,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     4
+    ],
+    "unreferenced_asset": [
+     0,
+     3
+    ],
+    "denylisted_term": [
+     7,
+     9
+    ],
+    "internal_address": [
+     4,
+     5
+    ]
+   },
+   "flagged_ids": [
+    "I1",
+    "I2",
+    "I3",
+    "I5",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T6",
+    "T8",
+    "T9"
+   ]
+  },
+  "gitleaks G2b": {
+   "caught": 11,
+   "positives": 27,
+   "fp": 0,
+   "clean": 22,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     4
+    ],
+    "unreferenced_asset": [
+     0,
+     3
+    ],
+    "denylisted_term": [
+     7,
+     9
+    ],
+    "internal_address": [
+     4,
+     5
+    ]
+   },
+   "flagged_ids": [
+    "I1",
+    "I2",
+    "I3",
+    "I5",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T6",
+    "T8",
+    "T9"
+   ]
+  },
+  "leak-gate+G0": {
+   "caught": 27,
+   "positives": 27,
+   "fp": 0,
+   "clean": 22,
+   "added_ids": []
+  }
+ },
+ "v1": {
+  "leak-gate": {
+   "caught": 37,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     6,
+     6
+    ],
+    "personal_document": [
+     8,
+     8
+    ],
+    "unreferenced_asset": [
+     4,
+     4
+    ],
+    "denylisted_term": [
+     12,
+     12
+    ],
+    "internal_address": [
+     7,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "HA1",
+    "HA2",
+    "HA3",
+    "HA4",
+    "HD1",
+    "HD2",
+    "HD3",
+    "HD4",
+    "HD5",
+    "HD6",
+    "HD7",
+    "HD8",
+    "HI1",
+    "HI2",
+    "HI3",
+    "HI4",
+    "HI5",
+    "HI6",
+    "HI7",
+    "HP1",
+    "HP2",
+    "HP3",
+    "HP4",
+    "HP5",
+    "HP6",
+    "HT1",
+    "HT10",
+    "HT11",
+    "HT12",
+    "HT2",
+    "HT3",
+    "HT4",
+    "HT5",
+    "HT6",
+    "HT7",
+    "HT8",
+    "HT9"
+   ]
+  },
+  "gitleaks G0": {
+   "caught": 0,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     0,
+     12
+    ],
+    "internal_address": [
+     0,
+     7
+    ]
+   },
+   "flagged_ids": []
+  },
+  "gitleaks G1": {
+   "caught": 8,
+   "positives": 37,
+   "fp": 2,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     4,
+     12
+    ],
+    "internal_address": [
+     4,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "HI3",
+    "HI4",
+    "HI5",
+    "HI6",
+    "HN1",
+    "HN7",
+    "HT11",
+    "HT12",
+    "HT6",
+    "HT9"
+   ]
+  },
+  "gitleaks G2": {
+   "caught": 8,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     4,
+     12
+    ],
+    "internal_address": [
+     4,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "HI3",
+    "HI4",
+    "HI5",
+    "HI6",
+    "HT11",
+    "HT12",
+    "HT6",
+    "HT9"
+   ]
+  },
+  "gitleaks G2b": {
+   "caught": 8,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     4,
+     12
+    ],
+    "internal_address": [
+     4,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "HI3",
+    "HI4",
+    "HI5",
+    "HI6",
+    "HT11",
+    "HT12",
+    "HT6",
+    "HT9"
+   ]
+  },
+  "leak-gate+G0": {
+   "caught": 37,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "added_ids": []
+  }
+ },
+ "v2": {
+  "leak-gate": {
+   "caught": 24,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     3,
+     6
+    ],
+    "personal_document": [
+     7,
+     8
+    ],
+    "unreferenced_asset": [
+     2,
+     4
+    ],
+    "denylisted_term": [
+     8,
+     12
+    ],
+    "internal_address": [
+     4,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "VA1",
+    "VA2",
+    "VD2",
+    "VD3",
+    "VD4",
+    "VD5",
+    "VD6",
+    "VD7",
+    "VD8",
+    "VI1",
+    "VI2",
+    "VI4",
+    "VI5",
+    "VP1",
+    "VP3",
+    "VP6",
+    "VT1",
+    "VT10",
+    "VT2",
+    "VT4",
+    "VT5",
+    "VT6",
+    "VT7",
+    "VT8"
+   ]
+  },
+  "gitleaks G0": {
+   "caught": 2,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     1,
+     12
+    ],
+    "internal_address": [
+     1,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "VI3",
+    "VT8"
+   ]
+  },
+  "gitleaks G1": {
+   "caught": 8,
+   "positives": 37,
+   "fp": 3,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     5,
+     12
+    ],
+    "internal_address": [
+     3,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "VI3",
+    "VI4",
+    "VI5",
+    "VN1",
+    "VN2",
+    "VN6",
+    "VT10",
+    "VT12",
+    "VT3",
+    "VT4",
+    "VT8"
+   ]
+  },
+  "gitleaks G2": {
+   "caught": 7,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     4,
+     12
+    ],
+    "internal_address": [
+     3,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "VI3",
+    "VI4",
+    "VI5",
+    "VT10",
+    "VT12",
+    "VT4",
+    "VT8"
+   ]
+  },
+  "gitleaks G2b": {
+   "caught": 7,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     4,
+     12
+    ],
+    "internal_address": [
+     3,
+     7
+    ]
+   },
+   "flagged_ids": [
+    "VI3",
+    "VI4",
+    "VI5",
+    "VT10",
+    "VT12",
+    "VT4",
+    "VT8"
+   ]
+  },
+  "leak-gate+G0": {
+   "caught": 25,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "added_ids": [
+    "VI3"
+   ]
+  }
+ }
+}

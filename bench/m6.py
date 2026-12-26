@@ -6,6 +6,10 @@
 gitleaks 실행 파일은 환경변수 GITLEAKS(기본 D:/tools/gitleaks/gitleaks.exe)에서 찾는다. 저장소에 넣지 않는다.
 - G0 기본: gitleaks 기본 설정 그대로
 - G1 조정: 기본 규칙 + 거부 목록 용어 규칙 + 사설 IPv4 규칙 + 압축 해제 깊이 3
+- G2 정교화(M6.1): G1 에 leak-gate 의 경계 처리를 RE2 로 옮긴 것(용어 경계, IP 앞뒤·옥텟·일반 주소·버전 줄)
+- G2b(M6.1 사후, 계획 밖): G2 의 버전 줄 허용을 'IP 앞 24자 안'으로 옮긴 것. 일치에 앞 24자를 넣고
+  regexTarget=match 허용 목록으로 본다(G2 의 줄 단위 근사가 긴 JSON 줄에서 IP 규칙을 통째로 끈 것을 보고 만듦)
+- leak-gate+G0(M6.1): 둘 중 하나라도 막으면 막음
 거부 목록이 든 설정 파일은 임시 폴더에만 쓰고 지운다. 결과 파일에는 개수만 남긴다(경로·용어는 화면에만).
 """
 from __future__ import annotations
@@ -30,10 +34,33 @@ from leakgate.gitio import Blobs, commit_input, git
 
 GITLEAKS = os.environ.get("GITLEAKS", "D:/tools/gitleaks/gitleaks.exe")
 PRIVATE_IP = r"\b(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b"
-RULE_CLS = {"lg-denylist": "denylisted_term", "lg-private-ip": "internal_address"}
+RULE_CLS = {"lg-denylist": "denylisted_term", "lg-denylist-ascii": "denylisted_term",
+            "lg-denylist-hangul": "denylisted_term", "lg-private-ip": "internal_address"}
+MODES = ("G0", "G1", "G2")
+ALL_MODES = MODES + ("G2b",)
+
+# G2: leak-gate strict_ips 를 RE2 로(lookaround 없음 → 경계는 그룹 밖 글자로, 값은 secretGroup 1)
+_OCT = r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
+_LAST = r"(?:25[0-4]|2[0-4]\d|1\d\d|[1-9]\d|[1-9])"  # 끝 옥텟 0·255 제외
+PRIVATE_IP_G2 = (r"(?m)(?:^|[^0-9.])((?:10\." + _OCT + r"|172\.(?:1[6-9]|2\d|3[01])|192\.168)\." + _OCT + r"\." + _LAST
+                 + r")(?:$|[^0-9.]|\.(?:$|[^0-9]))")
+# content._VERSION_CTX 와 같은 표시. leak-gate 는 IP 앞 25자만 보지만 여기선 줄 전체(계획대로 근사)
+VERSION_LINE = r"(?:(?:^|[^A-Za-z])(?:[Vv]ersion|VERSION|[Vv]er|[Vv])|Version)(?:$|[^a-z])"
+# G2b: 앞 24자를 일치에 넣고(secretGroup 은 IP), 그 일치 안에 버전 표시가 있으면 뺀다
+PRIVATE_IP_G2B = PRIVATE_IP_G2.replace(r"(?m)(?:^|[^0-9.])(", r"(?m)(?:^|[^\n]{0,24}[^0-9.\n])(", 1)
 
 
-def config_toml(deny: Sequence[str]) -> str:
+def _esc(t: str) -> str:
+    return "".join("\\" + ch if ch in r"\.^$|?*+()[]{}-" else ch for ch in t)
+
+
+def _is_hangul_term(t: str) -> bool:
+    return any("\uac00" <= ch <= "\ud7a3" for ch in t)
+
+
+def config_toml(deny: Sequence[str], mode: str = "G1") -> str:
+    if mode in ("G2", "G2b"):
+        return config_toml_g2(deny, faithful=mode == "G2b")
     rules = ['[extend]\nuseDefault = true\n',
              f"[[rules]]\nid = \"lg-private-ip\"\ndescription = \"private IPv4\"\nregex = '''{PRIVATE_IP}'''\n"]
     if deny:
@@ -42,18 +69,39 @@ def config_toml(deny: Sequence[str]) -> str:
     return "\n".join(rules)
 
 
+def config_toml_g2(deny: Sequence[str], faithful: bool = False) -> str:
+    ip_rx, group, target = (PRIVATE_IP_G2B, 1, "match") if faithful else (PRIVATE_IP_G2, 1, "line")
+    rules = ['[extend]\nuseDefault = true\n',
+             "[[rules]]\nid = \"lg-private-ip\"\ndescription = \"private IPv4 (leak-gate strict)\"\n"
+             f"regex = '''{ip_rx}'''\nsecretGroup = {group}\n"
+             "[[rules.allowlists]]\nstopwords = [\"172.17.0.1\"]\n"
+             f"[[rules.allowlists]]\nregexTarget = \"{target}\"\n"
+             f"regexes = ['''{VERSION_LINE}''']\n"]
+    ascii_t = [t for t in deny if not _is_hangul_term(t)]
+    hangul_t = [t for t in deny if _is_hangul_term(t)]
+    if ascii_t:
+        alt = "|".join(_esc(t) for t in ascii_t)
+        rules.append(f"[[rules]]\nid = \"lg-denylist-ascii\"\ndescription = \"denylist\"\n"
+                     f"regex = '''(?im)(?:^|[^0-9a-z])({alt})(?:$|[^0-9a-z])'''\nsecretGroup = 1\n")
+    if hangul_t:
+        alt = "|".join(_esc(t) for t in hangul_t)
+        rules.append(f"[[rules]]\nid = \"lg-denylist-hangul\"\ndescription = \"denylist\"\n"
+                     f"regex = '''(?im)(?:^|[^가-힣])({alt})'''\nsecretGroup = 1\n")
+    return "\n".join(rules)
+
+
 class Gitleaks:
     def __init__(self, mode: str, deny: Sequence[str]):
         self.mode = mode
         self.tmp = Path(tempfile.mkdtemp(prefix="lg_m6_"))
         self.cfg = None
-        if mode == "G1":
+        if mode in ("G1", "G2", "G2b"):
             self.cfg = self.tmp / "gitleaks.toml"
-            self.cfg.write_text(config_toml(deny), encoding="utf-8")
+            self.cfg.write_text(config_toml(deny, mode), encoding="utf-8")
 
     def args(self) -> list[str]:
         a = ["--no-banner", "--exit-code", "0", "--redact", "-l", "error", "-f", "json"]
-        if self.mode == "G1":
+        if self.mode in ("G1", "G2", "G2b"):
             a += ["-c", str(self.cfg), "--max-archive-depth", "3"]
         return a
 
@@ -109,22 +157,32 @@ def cmd_cases(out_path: str) -> int:
     res: dict = {}
     for name, (cases, deny) in sets.items():
         res[name] = {}
-        gls = {m: Gitleaks(m, deny) for m in ("G0", "G1")}
+        gls = {m: Gitleaks(m, deny) for m in ALL_MODES}
+        flagged: dict[str, set[str]] = {}
         try:
             dets = {"leak-gate": GATE, **{f"gitleaks {m}": detector(g) for m, g in gls.items()}}
             for k, d in dets.items():
-                s = summarize(run(cases, d, deny))
+                rows = run(cases, d, deny)
+                flagged[k] = {r["id"] for r in rows if r["flagged"]}
+                s = summarize(rows)
                 res[name][k] = {"caught": s["caught"], "positives": s["positives"], "fp": s["clean"]["flagged"],
                                 "clean": s["clean"]["n"],
-                                "per_class": {c: [s["per_class"][c]["caught"], s["per_class"][c]["n"]] for c in CLASSES}}
+                                "per_class": {c: [s["per_class"][c]["caught"], s["per_class"][c]["n"]] for c in CLASSES},
+                                "flagged_ids": sorted(flagged[k])}
         finally:
             for g in gls.values():
                 g.close()
+        # 함께 쓰기: 둘 중 하나라도 막으면 막음
+        pos = {c.id for c in cases if c.label is not None}
+        neg = {c.id for c in cases if c.label is None}
+        u = flagged["leak-gate"] | flagged["gitleaks G0"]
+        res[name]["leak-gate+G0"] = {"caught": len(u & pos), "positives": len(pos), "fp": len(u & neg), "clean": len(neg),
+                                     "added_ids": sorted(u - flagged["leak-gate"])}
     for name, r in res.items():
         print(f"\n{name}\n| 탐지기 | 재현율 | 오탐 | " + " | ".join(CLASSES) + " |")
         for k, s in r.items():
-            print(f"| {k} | {s['caught']}/{s['positives']} | {s['fp']}/{s['clean']} | "
-                  + " | ".join(f"{a}/{b}" for a, b in s["per_class"].values()) + " |")
+            pc = " | ".join(f"{a}/{b}" for a, b in s["per_class"].values()) if "per_class" in s else "더한 것 " + ",".join(s["added_ids"])
+            print(f"| {k} | {s['caught']}/{s['positives']} | {s['fp']}/{s['clean']} | {pc} |")
     Path(out_path).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
@@ -140,7 +198,7 @@ def parse_spec(spec: str) -> tuple[Path, int | None, str]:
     return Path(spec), n, name or Path(spec).name
 
 
-def cmd_history(specs: list[str], deny_path: str | None, out_path: str) -> int:
+def cmd_history(specs: list[str], deny_path: str | None, out_path: str, modes: Sequence[str] = MODES) -> int:
     deny = load_deny(deny_path)
     out = {"deny_terms": len(deny), "repos": {}}
     tot = Counter()
@@ -163,7 +221,7 @@ def cmd_history(specs: list[str], deny_path: str | None, out_path: str) -> int:
         lg_s = perf_counter() - t0
         blobs.close()
         row = {"commits": len(revs), "leakgate": {"commits": len(lg_commits), "files": len(lg_files), "s": round(lg_s, 1)}}
-        for m in ("G0", "G1"):
+        for m in modes:
             gl = Gitleaks(m, deny)
             try:
                 t0 = perf_counter()
@@ -198,15 +256,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("cases")
-    c.add_argument("--out", default="results/m6_cases.json")
+    c.add_argument("--out", default="results/m61_cases.json")
     h = sub.add_parser("history")
     h.add_argument("repos", nargs="+")
     h.add_argument("--deny")
-    h.add_argument("--out", default="results/m6_history.json")
+    h.add_argument("--out", default="results/m61_history.json")
+    h.add_argument("--modes", default=",".join(MODES), help="쉼표로 구분(G0,G1,G2,G2b)")
     a = ap.parse_args()
     if a.cmd == "cases":
         return cmd_cases(a.out)
-    return cmd_history(a.repos, a.deny, a.out)
+    return cmd_history(a.repos, a.deny, a.out, a.modes.split(","))
 
 
 if __name__ == "__main__":

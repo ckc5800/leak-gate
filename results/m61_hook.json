@@ -1,0 +1,319 @@
+{
+ "deny_terms": 10,
+ "last": 20,
+ "repos": {
+  "portfolio": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 384,
+    "p95": 644,
+    "max": 683
+   },
+   "gl_ms": {
+    "p50": 615,
+    "p95": 1904,
+    "max": 1914
+   },
+   "both_ms": {
+    "p50": 1005,
+    "p95": 2559,
+    "max": 2587
+   }
+  },
+  "portfolio-mcp": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 377,
+    "p95": 391,
+    "max": 394
+   },
+   "gl_ms": {
+    "p50": 609,
+    "p95": 647,
+    "max": 647
+   },
+   "both_ms": {
+    "p50": 987,
+    "p95": 1019,
+    "max": 1023
+   }
+  },
+  "portfolio-rag-agent": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "gl_blocked": 5,
+   "gl_only_blocked": 5,
+   "gl_rules": {
+    "generic-api-key": 10
+   },
+   "staged_ms": {
+    "p50": 546,
+    "p95": 604,
+    "max": 792
+   },
+   "gl_ms": {
+    "p50": 630,
+    "p95": 917,
+    "max": 938
+   },
+   "both_ms": {
+    "p50": 1179,
+    "p95": 1500,
+    "max": 1686
+   }
+  },
+  "llm-release-gate": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 1,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 381,
+    "p95": 435,
+    "max": 446
+   },
+   "gl_ms": {
+    "p50": 614,
+    "p95": 653,
+    "max": 674
+   },
+   "both_ms": {
+    "p50": 1002,
+    "p95": 1074,
+    "max": 1085
+   }
+  },
+  "llm-bench": {
+   "commits": 6,
+   "parity_range": 6,
+   "parity_staged": 6,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 367,
+    "p95": 377,
+    "max": 377
+   },
+   "gl_ms": {
+    "p50": 612,
+    "p95": 618,
+    "max": 618
+   },
+   "both_ms": {
+    "p50": 979,
+    "p95": 985,
+    "max": 985
+   }
+  },
+  "rag-preprocess-bench": {
+   "commits": 4,
+   "parity_range": 4,
+   "parity_staged": 4,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 379,
+    "p95": 399,
+    "max": 399
+   },
+   "gl_ms": {
+    "p50": 611,
+    "p95": 654,
+    "max": 654
+   },
+   "both_ms": {
+    "p50": 1000,
+    "p95": 1032,
+    "max": 1032
+   }
+  },
+  "pdm-agent": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 391,
+    "p95": 427,
+    "max": 435
+   },
+   "gl_ms": {
+    "p50": 619,
+    "p95": 673,
+    "max": 681
+   },
+   "both_ms": {
+    "p50": 1012,
+    "p95": 1067,
+    "max": 1107
+   }
+  },
+  "visual-search": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 404,
+    "p95": 586,
+    "max": 645
+   },
+   "gl_ms": {
+    "p50": 650,
+    "p95": 780,
+    "max": 792
+   },
+   "both_ms": {
+    "p50": 1066,
+    "p95": 1213,
+    "max": 1295
+   }
+  },
+  "demand-forecast": {
+   "commits": 11,
+   "parity_range": 11,
+   "parity_staged": 11,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 421,
+    "p95": 435,
+    "max": 435
+   },
+   "gl_ms": {
+    "p50": 688,
+    "p95": 1212,
+    "max": 1212
+   },
+   "both_ms": {
+    "p50": 1109,
+    "p95": 1637,
+    "max": 1637
+   }
+  },
+  "replenish-agent": {
+   "commits": 9,
+   "parity_range": 9,
+   "parity_staged": 9,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 371,
+    "p95": 417,
+    "max": 417
+   },
+   "gl_ms": {
+    "p50": 616,
+    "p95": 679,
+    "max": 679
+   },
+   "both_ms": {
+    "p50": 992,
+    "p95": 1076,
+    "max": 1076
+   }
+  },
+  "session-rec": {
+   "commits": 3,
+   "parity_range": 3,
+   "parity_staged": 3,
+   "flagged": 0,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 370,
+    "p95": 403,
+    "max": 403
+   },
+   "gl_ms": {
+    "p50": 610,
+    "p95": 615,
+    "max": 615
+   },
+   "both_ms": {
+    "p50": 986,
+    "p95": 1013,
+    "max": 1013
+   }
+  },
+  "leak-gate": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 18,
+   "gl_blocked": 0,
+   "gl_only_blocked": 0,
+   "gl_rules": {},
+   "staged_ms": {
+    "p50": 410,
+    "p95": 455,
+    "max": 509
+   },
+   "gl_ms": {
+    "p50": 659,
+    "p95": 765,
+    "max": 919
+   },
+   "both_ms": {
+    "p50": 1073,
+    "p95": 1218,
+    "max": 1324
+   }
+  }
+ },
+ "total": {
+  "commits": 173,
+  "parity_range": 173,
+  "parity_staged": 173,
+  "flagged": 19,
+  "gl_blocked": 5,
+  "gl_only_blocked": 5,
+  "staged_ms": {
+   "p50": 393,
+   "p95": 562,
+   "max": 792
+  },
+  "gl_ms": {
+   "p50": 621,
+   "p95": 880,
+   "max": 1914
+  },
+  "both_ms": {
+   "p50": 1023,
+   "p95": 1406,
+   "max": 2587
+  }
+ }
+}

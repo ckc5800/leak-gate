@@ -5,6 +5,7 @@
 - range: `leakgate.cli.check_range(<커밋>^..<커밋>)` 의 판정
 - staged: 임시 클론에서 그 커밋을 꺼낸 뒤 `git reset --soft HEAD~1` 로 인덱스만 그 커밋 내용으로 두고,
   `python -m leakgate staged` 를 새 프로세스로 띄워 판정과 시작~끝 시간을 잰다(훅이 실제로 쓰는 경로)
+--gitleaks <실행 파일> 을 주면(M6.1) 같은 인덱스에서 `gitleaks git --pre-commit --staged` 도 띄워 시간과 막은 커밋을 잰다.
 허용 목록은 비교에서 빼려고 셋 모두 쓰지 않는다(staged 는 임시 클론에서 .leakgate-allow 를 인덱스에서 지운다).
 임시 클론은 저장소 밖(--tmp)에 만들고 끝나면 지운다. 화면에는 불일치만 찍고 결과 파일에는 개수와 시간만 남긴다.
 """
@@ -43,11 +44,31 @@ def parse_cli(text: str) -> set[tuple[str, str]]:
     return out
 
 
-def run_repo(src: Path, name: str, last: int, deny: list[str], tmp_root: Path) -> dict:
+def _pct(ms: list[float]) -> dict:
+    ms = sorted(ms)
+    return {"p50": round(statistics.median(ms)), "p95": round(ms[max(0, math.ceil(0.95 * len(ms)) - 1)]), "max": round(ms[-1])}
+
+
+def run_gitleaks(exe: str, w: Path) -> tuple[float, int, list[str]]:
+    rep = w.parent / "gl.json"
+    rep.unlink(missing_ok=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GITLEAKS")}
+    t0 = perf_counter()
+    p = subprocess.run([exe, "git", "--pre-commit", "--staged", "--no-banner", "--redact", "-l", "error",
+                        "-f", "json", "-r", str(rep), "."], cwd=w, env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    ms = (perf_counter() - t0) * 1000
+    rules = [f["RuleID"] for f in json.loads(rep.read_text(encoding="utf-8") or "[]")] if rep.exists() else []
+    return ms, p.returncode, rules
+
+
+def run_repo(src: Path, name: str, last: int, deny: list[str], tmp_root: Path, gitleaks: str | None = None) -> dict:
     revs = git(src, "rev-list", "--first-parent", "HEAD").decode().split()[:last][::-1]
     blobs = Blobs(src)
     tmp = Path(tempfile.mkdtemp(prefix="lg_m5_", dir=tmp_root))
     rows = {"commits": 0, "parity_range": 0, "parity_staged": 0, "flagged": 0, "staged_ms": []}
+    if gitleaks:
+        rows.update({"gl_ms": [], "both_ms": [], "gl_blocked": 0, "gl_only_blocked": 0, "gl_rules": {}})
     env = {**os.environ, "PYTHONPATH": str(SRC), "PYTHONIOENCODING": "utf-8"}
     try:
         subprocess.run(["git", "clone", "-q", "--no-checkout", str(src), str(tmp / "w")], check=True)
@@ -75,6 +96,18 @@ def run_repo(src: Path, name: str, last: int, deny: list[str], tmp_root: Path) -
             p = subprocess.run([sys.executable, "-m", "leakgate", "staged"], cwd=w, env=env,
                                capture_output=True, text=True, encoding="utf-8")
             rows["staged_ms"].append((perf_counter() - t0) * 1000)
+            if gitleaks:
+                gms, grc, grules = run_gitleaks(gitleaks, w)
+                if grc not in (0, 1):
+                    print(f"[{name} {rev[:7]}] gitleaks 오류 {grc}")
+                rows["gl_ms"].append(gms)
+                rows["both_ms"].append(rows["staged_ms"][-1] + gms)
+                if grc == 1:
+                    rows["gl_blocked"] += 1
+                    rows["gl_only_blocked"] += not base
+                    for r_ in grules:
+                        rows["gl_rules"][r_] = rows["gl_rules"].get(r_, 0) + 1
+                    print(f"[{name} {rev[:7]}] gitleaks 막음 {sorted(set(grules))} leak-gate {'막음' if base else '통과'}")
             st = parse_cli(p.stderr) if p.returncode == 1 else set()
             if p.returncode not in (0, 1):
                 print(f"[{name} {rev[:7]}] staged 오류: {p.stderr.strip()[:200]}")
@@ -88,11 +121,11 @@ def run_repo(src: Path, name: str, last: int, deny: list[str], tmp_root: Path) -
     finally:
         blobs.close()
         shutil.rmtree(tmp, ignore_errors=True)
-    ms = sorted(rows.pop("staged_ms"))
-    if ms:
-        rows["staged_ms"] = {"p50": round(statistics.median(ms)), "p95": round(ms[max(0, math.ceil(0.95 * len(ms)) - 1)]),
-                             "max": round(ms[-1])}
-        rows["_all_ms"] = ms
+    for k in ("staged_ms", "gl_ms", "both_ms"):
+        ms = rows.pop(k, None)
+        if ms:
+            rows[k] = _pct(ms)
+            rows["_all_" + k] = ms
     return rows
 
 
@@ -103,20 +136,23 @@ def main() -> int:
     ap.add_argument("--deny")
     ap.add_argument("--tmp", default=tempfile.gettempdir())
     ap.add_argument("--out", default="results/m5.json")
+    ap.add_argument("--gitleaks")
     a = ap.parse_args()
     deny = load_deny(a.deny)
     out = {"deny_terms": len(deny), "last": a.last, "repos": {}}
-    all_ms: list[float] = []
+    all_ms: dict[str, list[float]] = {"staged_ms": [], "gl_ms": [], "both_ms": []}
     for spec in a.repos:
         path, _, name = spec.partition("=")
-        r = run_repo(Path(path), name or Path(path).name, a.last, deny, Path(a.tmp))
-        all_ms += r.pop("_all_ms", [])
+        r = run_repo(Path(path), name or Path(path).name, a.last, deny, Path(a.tmp), a.gitleaks)
+        for k in all_ms:
+            all_ms[k] += r.pop("_all_" + k, [])
         out["repos"][name or Path(path).name] = r
         print(name or path, r, flush=True)
-    tot = {k: sum(r[k] for r in out["repos"].values()) for k in ("commits", "parity_range", "parity_staged", "flagged")}
-    all_ms.sort()
-    tot["staged_ms"] = {"p50": round(statistics.median(all_ms)), "p95": round(all_ms[max(0, math.ceil(0.95 * len(all_ms)) - 1)]),
-                        "max": round(all_ms[-1])}
+    cnt = ["commits", "parity_range", "parity_staged", "flagged"] + (["gl_blocked", "gl_only_blocked"] if a.gitleaks else [])
+    tot = {k: sum(r[k] for r in out["repos"].values()) for k in cnt}
+    for k, ms in all_ms.items():
+        if ms:
+            tot[k] = _pct(ms)
     out["total"] = tot
     print(json.dumps(tot, ensure_ascii=False))
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

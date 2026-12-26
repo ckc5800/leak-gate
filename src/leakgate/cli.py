@@ -3,7 +3,8 @@
   python -m leakgate staged [-a] [--show|--mask]      pre-commit 훅: 인덱스(다음 커밋 내용)를 검사
   python -m leakgate range <이전>..<이후> [--show]     CI: 범위의 커밋을 하나씩 검사(기본은 값을 가림)
   python -m leakgate claude-hook                       Claude Code PreToolUse 훅(표준 입력 JSON)
-  python -m leakgate install-hook [저장소] [--force]   .git/hooks/pre-commit 설치
+  python -m leakgate install-hook [저장소] [--force] [--gitleaks 실행파일]   .git/hooks/pre-commit 설치
+                                                     (--gitleaks: leak-gate 통과 뒤 gitleaks 기본 규칙도 돌림, M6.1)
 
 거부 목록: 환경변수 LEAKGATE_DENYLIST(내용, 줄마다 용어) > --deny 파일 > %USERPROFILE%/.leak-gate/denylist.txt
 허용 목록: 저장소 루트의 .leakgate-allow (staged 는 인덱스의 것, range 는 범위 시작 커밋의 것)
@@ -263,8 +264,20 @@ HOOK = """#!/bin/sh
 PYTHONPATH="{src}${{PYTHONPATH:+{sep}$PYTHONPATH}}" exec "{py}" -m leakgate staged
 """
 
+# --gitleaks: 비밀값 형식(API 키·토큰)은 gitleaks 기본 규칙에 맡긴다(README M6.1). 실행 파일이 없으면 막는다(오류는 막음)
+HOOK_GL = """#!/bin/sh
+# leak-gate pre-commit 훅 + gitleaks(python -m leakgate install-hook --gitleaks 로 설치)
+PYTHONPATH="{src}${{PYTHONPATH:+{sep}$PYTHONPATH}}" "{py}" -m leakgate staged || exit $?
+GL="{gl}"
+if [ ! -f "$GL" ]; then
+  echo "leak-gate: gitleaks 실행 파일이 없음: $GL (경로를 고치고 install-hook --force 로 다시 설치)" >&2
+  exit 2
+fi
+exec "$GL" git --pre-commit --staged --redact -v --no-banner -l warn
+"""
 
-def install_hook(repo: Path, force: bool) -> int:
+
+def install_hook(repo: Path, force: bool, gitleaks: str | None = None) -> int:
     hooks = Path(git(repo, "rev-parse", "--git-path", "hooks").decode().strip())
     if not hooks.is_absolute():
         hooks = repo / hooks
@@ -272,9 +285,14 @@ def install_hook(repo: Path, force: bool) -> int:
     if target.exists() and not force:
         print(f"이미 훅이 있음: {target} (--force 로 덮어씀)", file=sys.stderr)
         return 2
+    if gitleaks and not Path(gitleaks).is_file():
+        print(f"gitleaks 실행 파일이 없음: {gitleaks}", file=sys.stderr)
+        return 2
     hooks.mkdir(parents=True, exist_ok=True)
     src = Path(__file__).resolve().parents[1].as_posix()
-    target.write_text(HOOK.format(src=src, py=Path(sys.executable).as_posix(), sep=os.pathsep), encoding="utf-8", newline="\n")
+    kw = {"src": src, "py": Path(sys.executable).as_posix(), "sep": os.pathsep}
+    text = HOOK_GL.format(gl=Path(gitleaks).resolve().as_posix(), **kw) if gitleaks else HOOK.format(**kw)
+    target.write_text(text, encoding="utf-8", newline="\n")
     target.chmod(0o755)
     print(f"설치함: {target}")
     return 0
@@ -296,11 +314,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     i = sub.add_parser("install-hook")
     i.add_argument("repo", nargs="?", default=".")
     i.add_argument("--force", action="store_true")
+    i.add_argument("--gitleaks", help="gitleaks 실행 파일 경로. 주면 leak-gate 통과 뒤 gitleaks 기본 규칙도 돌린다")
     a = ap.parse_args(argv)
 
     try:
         if a.cmd == "install-hook":
-            return install_hook(repo_root(Path(a.repo)), a.force)
+            return install_hook(repo_root(Path(a.repo)), a.force, a.gitleaks)
         deny = load_deny(a.deny)
         if a.cmd == "claude-hook":
             code, msg = claude_hook(sys.stdin.read(), deny)
