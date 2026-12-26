@@ -1,0 +1,22 @@
+# 다른 저장소에 붙일 때의 예: .github/workflows/leakgate.yml 로 복사한다(커밋 해시는 쓰는 시점의 것으로 고정)
+name: leak-gate
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "git+https://github.com/ckc5800/leak-gate@<커밋 해시>"
+      - name: 범위 검사
+        env:
+          LEAKGATE_DENYLIST: ${{ secrets.LEAKGATE_DENYLIST }}
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          AFTER: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: leakgate range "$BEFORE..$AFTER"

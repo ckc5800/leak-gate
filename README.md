@@ -439,6 +439,32 @@ M4 의 오탐 두 원인만 보고 정한 계획이다. 이 절을 커밋한 뒤
 - 가린 출력에 거부 목록 용어와 온전한 사설 IP 가 나오지 않는다(테스트)
 - 에이전트 훅: `git commit` 이 아닌 명령은 그대로 통과, 가짜 유출이 스테이징된 `git commit` 은 막음(종료 코드 2), `git commit -a` 는 스테이징 안 된 수정도 본다(테스트)
 
+### M5: 커밋 흐름에 배치 (위 계획대로 측정)
+
+계획(`b8e26ca`) 뒤에 구현했다. 게이트 입력을 만드는 코드는 이력 재생과 같은 것을 쓴다(`src/leakgate/gitio.py`).
+
+| 붙는 곳 | 명령 | 검사 대상 | 출력 |
+|---|---|---|---|
+| pre-commit 훅 | `leakgate staged` (`leakgate install-hook` 으로 설치) | 인덱스(다음 커밋 내용) | 값을 보여 줌(로컬) |
+| CI | `leakgate range <이전>..<이후>` (`.github/workflows/leakgate.yml`) | 범위의 커밋 하나씩, 첫 부모와 비교 | 값을 가림(IP 는 첫 마디만, 용어는 사유만, 경로 안 용어도) |
+| AI 코딩 에이전트 | `leakgate claude-hook` (Claude Code PreToolUse 훅, `examples/claude-code-settings.json`) | 셸 명령에 `git commit` 이 있으면 인덱스, `-a` 면 수정된 추적 파일까지 | 가림(에이전트 기록이 공유될 수 있으므로) |
+
+거부 목록 용어는 어느 출력에서도 찍지 않는다. 오류가 나면 통과시키지 않고 막는다(종료 코드 2).
+
+측정(`bench/m5.py`, `results/m5.json`): 12개 저장소의 최근 커밋 최대 20개, 모두 170개(이력을 재작성한 저장소는 재작성 전 사본)
+- 판정 일치: 같은 커밋에서 이력 재생·`range`·`staged`(임시 클론에서 그 커밋을 꺼내 `reset --soft HEAD~1` 로 인덱스만 남기고 새 프로세스로 실행)의 (사유, 경로)가 170/170 같았다
+- 훅 지연(프로세스 시작~끝): p50 0.39초, p95 0.61초, 최대 0.88초. 기준(p95 1초) 안이다. 대부분 파이썬 시작과 모듈 읽기 비용이고(빈 파이썬 실행만 0.2~0.3초), 커밋당 게이트 계산은 M4 에서 잰 대로 중앙값 수 ms 다
+- 허용 목록: leak-gate 자기 이력 17커밋 중 막히던 15개(M4 의 9개 포함)가 0개가 됐다
+- 허용 목록에서 찾은 결함: 처음에는 테스트 폴더째(`tests/*`) 풀었는데, 이러면 사고 2(테스트 픽스처 폴더에 들어간 실제 이력서, 케이스 D1·D2)를 그대로 통과시킨다는 것을
+  M0 케이스로 확인했다. 파이썬 소스(`tests/test_*.py`, `bench/*.py`)로 좁혔다. 같은 목록으로 M0 케이스를 돌리면 26/27 이 막히고,
+  풀리는 1건(I1)은 leak-gate README 가 실제로 쓰는 가짜 IP 와 같은 값이라 의도대로다. 같은 자리에 목록 밖 값을 두면 막힌다
+- 값으로 푸는 규칙의 결함도 하나 고쳤다. 게이트는 파일당 첫 IP 만 보고하므로, 그 값만 보고 풀면 같은 파일의 다른 실제 IP 가 함께 통과한다.
+  값 글롭 규칙은 그 파일의 사설 IP 가 모두 맞을 때만 풀게 했다
+- 허용 목록은 staged 는 인덱스의 것, range 는 범위 시작 커밋의 것을 읽는다. 같은 커밋에서 목록을 넓혀 자기 자신을 통과시킬 수 없다(테스트)
+- 테스트 282개(명령줄 14개 추가). 에이전트 훅은 Claude Code 훅 입력 형식(`tool_name`·`tool_input.command`·`cwd`)으로 만든 입력으로 확인했고, 실제 세션에 설치해 보지는 않았다
+- 한계: 셸 명령 해석은 shlex 수준이라 `eval`·별칭·스크립트 안의 `git commit` 은 못 본다(그래서 pre-commit 훅과 CI 를 함께 둔다).
+  `--no-verify` 로 pre-commit 훅을 건너뛰면 CI 에서만 잡힌다. CI 의 고객사명 검사는 저장소 비밀값(`LEAKGATE_DENYLIST`)이 있어야 돈다
+
 ## 마일스톤
 
 - [x] M0 재현 케이스 49개, 채점기, 대조군 측정
@@ -449,7 +475,7 @@ M4 의 오탐 두 원인만 보고 정한 계획이다. 이 절을 커밋한 뒤
 - [x] M3.1: v1 빈틈 보완 9개, 사전 등록한 v2 로 측정(M3 5/37 → 24/37, 오탐 1/10 → 0/10)
 - [x] M4 실제 이력 재생: 커밋 720개 중 323개 차단, 277개에 실제 유출(과거 커밋, 재작성으로 조치), 오탐만 있던 커밋 46개
 - [x] M4.1 오탐 원인 2개(한글 부분 일치, 원본 바이트) 보완: 같은 이력에서 실제 유출 277개 유지, 오탐만 있던 커밋 46 → 10
-- [ ] M5 배치: pre-commit 훅, GitHub Actions 게이트, AI 코딩 에이전트 도구 호출 훅. 커밋당 지연 측정
+- [x] M5 배치: pre-commit 훅, GitHub Actions 게이트, AI 코딩 에이전트 훅. 판정 일치 170/170, 훅 지연 p95 0.61초
 - [ ] M6 기존 비밀값 탐지 도구와 비교
 
 ## 원칙
@@ -461,6 +487,10 @@ M4 의 오탐 두 원인만 보고 정한 계획이다. 이 절을 커밋한 뒤
 ## 실행
 
 ```
+pip install .                               # 또는 PYTHONPATH=src python -m leakgate ...
+leakgate install-hook                       # 이 저장소에 pre-commit 훅 설치
+leakgate staged                             # 스테이징된 변경 검사(훅이 하는 일)
+leakgate range origin/main..HEAD            # 범위의 커밋 검사(CI 가 하는 일, 값은 가림)
 python -m pytest -q
 python -m bench.run --out results/m3.json   # 케이스 측정
 python -m bench.real_head --content --out results/m3_real_head.json <저장소>...   # 실제 저장소 HEAD 점검(걸린 경로는 화면에만)
@@ -469,4 +499,5 @@ python -m bench.personal_public <rag-preprocess-bench/data>   # 공개 문서로
 python -m bench.holdout_run [--set v2]      # 홀드아웃 v1·v2(사전 등록, results/holdout_<set>.json)
 python -m bench.history <저장소>... [--deny 파일]   # 실제 이력 재생(M4, 걸린 경로는 화면에만)
 python -m bench.history_ab <저장소[@N][=이름]>...  # M3.1 과 M4.1 네 조합을 같은 이력에서 비교(빠진 발견은 화면에만)
+python -m bench.m5 <저장소[=이름]>... [--last 20]   # 이력 재생·range·staged 판정 일치와 훅 지연(M5)
 ```

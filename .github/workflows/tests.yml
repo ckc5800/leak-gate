@@ -13,3 +13,5 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest
       - run: pytest -q
+      # 다른 저장소에서 pip 으로 설치해 쓰는 경로(examples/leakgate-ci.yml)가 실제로 되는지
+      - run: pip install . && leakgate range HEAD && cd /tmp && leakgate claude-hook < /dev/null

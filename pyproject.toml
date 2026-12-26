@@ -5,6 +5,16 @@ description = "개인 저장소에서 실제로 난 유출 사고를 재현 케�
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+leakgate = "leakgate.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]

@@ -1,0 +1,10 @@
+# leak-gate 자신의 테스트 코드·문서에 일부러 넣은 가짜 값만 푼다(형식: 사유 경로글롭 [값글롭])
+# 값 글롭이 있으면 그 파일의 사설 IP 가 모두 맞아야 풀린다. 고객사명 사유는 값으로 풀 수 없다
+# 폴더째(tests/*) 풀면 사고 2(테스트 픽스처로 들어간 실제 이력서)를 그대로 통과시키므로 파이썬 소스로만 좁힌다
+internal_address  README.md                      10.99.1.*
+internal_address  src/leakgate/rules/content.py  10.99.1.*
+internal_address  bench/*.py
+internal_address  tests/test_*.py
+personal_document bench/*.py
+personal_document tests/test_*.py
+personal_document src/leakgate/rules/personal.py

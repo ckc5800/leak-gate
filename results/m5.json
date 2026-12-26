@@ -1,0 +1,149 @@
+{
+ "deny_terms": 10,
+ "last": 20,
+ "repos": {
+  "portfolio": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 1,
+   "staged_ms": {
+    "p50": 384,
+    "p95": 617,
+    "max": 650
+   }
+  },
+  "portfolio-mcp": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 371,
+    "p95": 420,
+    "max": 439
+   }
+  },
+  "portfolio-rag-agent": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 569,
+    "p95": 636,
+    "max": 882
+   }
+  },
+  "llm-release-gate": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 1,
+   "staged_ms": {
+    "p50": 395,
+    "p95": 450,
+    "max": 458
+   }
+  },
+  "llm-bench": {
+   "commits": 6,
+   "parity_range": 6,
+   "parity_staged": 6,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 369,
+    "p95": 389,
+    "max": 389
+   }
+  },
+  "rag-preprocess-bench": {
+   "commits": 4,
+   "parity_range": 4,
+   "parity_staged": 4,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 382,
+    "p95": 398,
+    "max": 398
+   }
+  },
+  "pdm-agent": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 385,
+    "p95": 410,
+    "max": 487
+   }
+  },
+  "visual-search": {
+   "commits": 20,
+   "parity_range": 20,
+   "parity_staged": 20,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 394,
+    "p95": 638,
+    "max": 668
+   }
+  },
+  "demand-forecast": {
+   "commits": 11,
+   "parity_range": 11,
+   "parity_staged": 11,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 380,
+    "p95": 396,
+    "max": 396
+   }
+  },
+  "replenish-agent": {
+   "commits": 9,
+   "parity_range": 9,
+   "parity_staged": 9,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 384,
+    "p95": 624,
+    "max": 624
+   }
+  },
+  "session-rec": {
+   "commits": 3,
+   "parity_range": 3,
+   "parity_staged": 3,
+   "flagged": 0,
+   "staged_ms": {
+    "p50": 405,
+    "p95": 478,
+    "max": 478
+   }
+  },
+  "leak-gate": {
+   "commits": 17,
+   "parity_range": 17,
+   "parity_staged": 17,
+   "flagged": 15,
+   "staged_ms": {
+    "p50": 388,
+    "p95": 459,
+    "max": 459
+   }
+  }
+ },
+ "total": {
+  "commits": 170,
+  "parity_range": 170,
+  "parity_staged": 170,
+  "flagged": 17,
+  "staged_ms": {
+   "p50": 386,
+   "p95": 605,
+   "max": 882
+  }
+ }
+}

@@ -18,7 +18,6 @@ import json
 import math
 import os
 import statistics
-import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -26,67 +25,7 @@ from time import perf_counter
 
 from leakgate.baselines import current_practice
 from leakgate.gate import GATE
-from leakgate.rules.assets import TEXT_EXT
-
-MAX_BLOB = 30 * 1024 * 1024  # 이보다 큰 변경 파일은 내용 대신 존재만 넘기고 개수를 센다
-
-
-class Blobs:
-    """git cat-file --batch 하나를 띄워 두고 blob 을 sha 로 캐시해 읽는다."""
-
-    def __init__(self, repo: Path):
-        self.p = subprocess.Popen(["git", "cat-file", "--batch"], cwd=repo,
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        self.cache: dict[str, bytes] = {}
-
-    def get(self, sha: str) -> bytes:
-        if sha in self.cache:
-            return self.cache[sha]
-        self.p.stdin.write(sha.encode() + b"\n")
-        self.p.stdin.flush()
-        header = self.p.stdout.readline().split()
-        size = int(header[2])
-        data = self.p.stdout.read(size)
-        self.p.stdout.read(1)
-        self.cache[sha] = data
-        return data
-
-    def close(self) -> None:
-        self.p.stdin.close()
-        self.p.wait()
-
-
-def git(repo: Path, *args: str) -> bytes:
-    return subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=repo,
-                          capture_output=True, check=True).stdout
-
-
-def tree(repo: Path, rev: str) -> dict[str, tuple[str, int]]:
-    """경로 → (blob sha, 크기). 서브모듈(commit 개체)은 뺀다."""
-    out = {}
-    for rec in git(repo, "ls-tree", "-r", "-l", "-z", rev).split(b"\0"):
-        if not rec:
-            continue
-        meta, path = rec.split(b"\t", 1)
-        _mode, typ, sha, size = meta.split()
-        if typ == b"blob":
-            out[path.decode("utf-8")] = (sha.decode(), int(size))
-    return out
-
-
-def changed_paths(repo: Path, rev: str) -> list[str]:
-    raw = git(repo, "diff-tree", "-r", "--root", "--no-commit-id", "--name-status", "-z",
-              "--diff-filter=AMRC", "-M", "--first-parent", "-m", rev).split(b"\0")
-    paths, i = [], 0
-    while i < len(raw) and raw[i]:
-        status = raw[i].decode()
-        if status[0] in "RC":
-            paths.append(raw[i + 2].decode("utf-8"))
-            i += 3
-        else:
-            paths.append(raw[i + 1].decode("utf-8"))
-            i += 2
-    return list(dict.fromkeys(paths))
+from leakgate.gitio import MAX_BLOB, Blobs, changed_paths, commit_input, git, tree  # noqa: F401 (bench.history_ab 가 가져다 씀)
 
 
 def replay(repo: Path, deny: list[str], show: bool = True) -> dict:
@@ -97,23 +36,10 @@ def replay(repo: Path, deny: list[str], show: bool = True) -> dict:
             "current_practice": {"commits_flagged": 0, "files_flagged": 0}}
     gate_ms: list[float] = []
     for rev in revs:
-        ch = changed_paths(repo, rev)
+        files, ch, big = commit_input(repo, rev, blobs)
         if not ch:
             continue
-        t = tree(repo, rev)
-        files: dict[str, bytes] = {}
-        for p, (sha, size) in t.items():
-            if p in ch:
-                if size > MAX_BLOB:
-                    rows["big_files_skipped"] += 1
-                    files[p] = b""
-                else:
-                    files[p] = blobs.get(sha)
-            elif p.lower().endswith(TEXT_EXT) or p in ("_config.yml", ".nojekyll"):
-                files[p] = blobs.get(sha)
-            else:
-                files[p] = b""
-        ch = [p for p in ch if p in files]
+        rows["big_files_skipped"] += big
         rows["changed_files"] += len(ch)
         t0 = perf_counter()
         fs = GATE(files, ch, deny)
