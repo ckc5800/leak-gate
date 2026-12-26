@@ -260,7 +260,7 @@ def claude_hook(stdin_text: str, deny: Sequence[str]) -> tuple[int, str]:
 
 HOOK = """#!/bin/sh
 # leak-gate pre-commit 훅(python -m leakgate install-hook 으로 설치)
-PYTHONPATH="{src}${{PYTHONPATH:+:$PYTHONPATH}}" exec "{py}" -m leakgate staged
+PYTHONPATH="{src}${{PYTHONPATH:+{sep}$PYTHONPATH}}" exec "{py}" -m leakgate staged
 """
 
 
@@ -274,7 +274,7 @@ def install_hook(repo: Path, force: bool) -> int:
         return 2
     hooks.mkdir(parents=True, exist_ok=True)
     src = Path(__file__).resolve().parents[1].as_posix()
-    target.write_text(HOOK.format(src=src, py=Path(sys.executable).as_posix()), encoding="utf-8", newline="\n")
+    target.write_text(HOOK.format(src=src, py=Path(sys.executable).as_posix(), sep=os.pathsep), encoding="utf-8", newline="\n")
     target.chmod(0o755)
     print(f"설치함: {target}")
     return 0

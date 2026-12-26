@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -136,7 +137,9 @@ def test_all_flag():
 def test_install_hook(repo):
     assert main(["install-hook"]) == 0
     hook_file = repo / ".git" / "hooks" / "pre-commit"
-    assert "-m leakgate staged" in hook_file.read_text(encoding="utf-8")
+    text = hook_file.read_text(encoding="utf-8")
+    assert "-m leakgate staged" in text and "${PYTHONPATH:+" + os.pathsep + "$PYTHONPATH}" in text  # 윈도는 ';'
+
     assert main(["install-hook"]) == 2   # 있으면 덮어쓰지 않음
     assert main(["install-hook", "--force"]) == 0
 
