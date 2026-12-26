@@ -8,6 +8,10 @@
 한글이 바로 붙어도("ACMEINS상담센터") 잡기 위해서다(M0).
 M3.1(홀드아웃 v1 보완): term="ci" 는 ASCII 용어를 대소문자 무시로 찾고 '_' 도 경계로 본다(영숫자만 단어 글자).
 version_ctx 는 같은 줄 바로 앞에 version·ver·v 가 있는 4마디 숫자를 버전 문자열로 보고 뺀다.
+M4.1(실제 이력 오탐 보완): term="m41" 은 M3.1 일치에 두 조건을 더한다(README M4.1 계획).
+- hangul: "left" 는 한글로 시작하는 용어 앞이 한글 음절이면 버린다. "both" 는 한글로 끝나는 용어 뒤도 본다
+- raw: "ctx" 는 ASCII 용어 일치의 앞이나 뒤 8바이트 중 한쪽이 온전한 UTF-8 텍스트일 때만 받는다.
+  "cs" 는 이진 서명으로 시작하는 보기에서 대소문자를 가린다
 """
 from __future__ import annotations
 
@@ -16,13 +20,14 @@ from typing import Iterator, Mapping, Sequence
 
 from ..baselines import CURRENT_IP, git_word_hit
 from ..case import Finding
-from .decode import views
+from .decode import _BINARY_MAGIC, views
 
 # 후보: 사설 대역 첫 옥텟으로 시작하는 4옥텟. 앞뒤 경계는 정규식 lookbehind 대신 코드로 본다.
 # lookbehind 를 넣으면 re 의 앞부분 빠른 검색이 꺼져 45MB 에서 1.8초가 걸렸다(이렇게 하면 18ms, README M2).
 _CAND = re.compile(rb"(10|172|192)\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})")
 _DIGITS = frozenset(b"0123456789")
 _ALNUM = frozenset(b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
+_ALNUM_W = _ALNUM | {0x5F}  # git grep -w 의 단어 글자('_' 포함)
 # IP 모양 바로 앞(같은 줄 25자 안)의 버전 표시. 'server' 안의 'ver' 처럼 단어 일부는 안 된다.
 # 'AssemblyVersion' 'FileVersion' 처럼 카멜 표기로 붙은 Version 은 받는다
 _VERSION_CTX = re.compile(rb"(?:(?<![A-Za-z])(?:[Vv]ersion|VERSION|[Vv]er|[Vv])|Version)(?![a-z])[^\n]{0,24}$")
@@ -55,6 +60,93 @@ def term_hit_ci(data: bytes, term: bytes, lowered: bytes | None = None) -> bool:
         if (i == 0 or hay[i - 1] not in _ALNUM) and (j == len(hay) or hay[j] not in _ALNUM):
             return True
         start = i + 1
+    return False
+
+
+def _is_syllable(ch: str) -> bool:
+    return "\uac00" <= ch <= "\ud7a3"
+
+
+def _hangul_before(data: bytes, i: int) -> bool:
+    try:
+        return i >= 3 and _is_syllable(data[i - 3:i].decode("utf-8"))
+    except UnicodeDecodeError:
+        return False
+
+
+def _hangul_after(data: bytes, j: int) -> bool:
+    try:
+        return _is_syllable(data[j:j + 3].decode("utf-8"))
+    except UnicodeDecodeError:
+        return False
+
+
+CTX = 8  # ctx 방식에서 일치 앞뒤로 보는 바이트 수
+
+
+def _clean_text(s: str) -> bool:
+    return all(c in "\t\n\r" or (c >= " " and not "\x7f" <= c <= "\x9f" and c != "\ufffd") for c in s)
+
+
+def _texty(w: bytes, before: bool) -> bool:
+    """앞(before) 또는 뒤 창이 온전한 UTF-8 텍스트인지. 창 끝이 글자 중간을 자른 것은 다듬고 본다. 빈 창(파일 끝)은 텍스트로 친다."""
+    if not w:
+        return True
+    if before:
+        k = 0
+        while k < 3 and k < len(w) and 0x80 <= w[k] < 0xC0:
+            k += 1
+        w = w[k:]
+        try:
+            return bool(w) and _clean_text(w.decode("utf-8"))
+        except UnicodeDecodeError:
+            return False
+    for cut in range(4):
+        part = w[:len(w) - cut]
+        if not part:
+            return False
+        try:
+            return _clean_text(part.decode("utf-8"))
+        except UnicodeDecodeError:
+            continue
+    return False
+
+
+def _in_text(data: bytes, i: int, j: int) -> bool:
+    return _texty(data[max(0, i - CTX):i], True) or _texty(data[j:j + CTX], False)
+
+
+def term_hit_m41(data: bytes, term: bytes, lowered: bytes | None, hangul: str, raw: str) -> bool:
+    """M3.1 의 term_hit_ci 에 한글 경계(hangul)와 원본 바이트 조건(raw)을 더한 것."""
+    if not term.isascii():
+        lead = _is_syllable(term[:3].decode("utf-8", "ignore")[:1] or "x")
+        tail = _is_syllable(term[-3:].decode("utf-8", "ignore")[-1:] or "x")
+        start = 0
+        while (i := data.find(term, start)) != -1:
+            j = i + len(term)
+            start = i + 1
+            if (i and data[i - 1] in _ALNUM_W) or (j < len(data) and data[j] in _ALNUM_W):
+                continue  # git grep -w 와 같은 ASCII 경계(M0)
+            if lead and _hangul_before(data, i):
+                continue
+            if hangul == "both" and tail and _hangul_after(data, j):
+                continue
+            return True
+        return False
+    if raw == "cs" and data.startswith(_BINARY_MAGIC):
+        hay, t = data, term
+    else:
+        hay = lowered if lowered is not None else data.lower()
+        t = term.lower()
+    start = 0
+    while (i := hay.find(t, start)) != -1:
+        j = i + len(t)
+        start = i + 1
+        if (i and hay[i - 1] in _ALNUM) or (j < len(hay) and hay[j] in _ALNUM):
+            continue
+        if raw == "ctx" and not _in_text(data, i, j):
+            continue
+        return True
     return False
 
 
@@ -103,6 +195,8 @@ def check_content(
     pre: Mapping[str, list[tuple[str, bytes]]] | None = None,
     term: str = "gitw",
     version_ctx: bool = False,
+    hangul: str = "left",
+    raw: str = "ctx",
 ) -> list[Finding]:
     if ip == "strict":
         def find_ips(v: bytes) -> Iterator[str]:
@@ -120,15 +214,22 @@ def check_content(
         else:
             vs = views(data, p, pdf_text=pdf_text) if decode else [(p, data)]
         for where, v in vs:
-            low = v.lower() if term == "ci" and len(seen_terms) < len(terms) else None
+            low = v.lower() if term in ("ci", "m41") and len(seen_terms) < len(terms) else None
             if not seen_ip:
                 for hit in find_ips(v):
                     out.append(Finding("internal_address", p, f"{where} {hit}"))
                     seen_ip = True
                     break
             for t, tb in terms:
-                hit = term_hit_ci(v, tb, low) if term == "ci" else git_word_hit(v, tb)
-                if t not in seen_terms and hit:
+                if t in seen_terms:
+                    continue
+                if term == "m41":
+                    hit = term_hit_m41(v, tb, low, hangul, raw)
+                elif term == "ci":
+                    hit = term_hit_ci(v, tb, low)
+                else:
+                    hit = git_word_hit(v, tb)
+                if hit:
                     out.append(Finding("denylisted_term", p, f"{where} {t}"))
                     seen_terms.add(t)
         # 파일당 사유별 한 건씩만 보고한다(같은 값이 여러 보기에 반복돼 나오므로)

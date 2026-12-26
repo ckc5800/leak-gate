@@ -10,6 +10,7 @@ M3: M2 채택 구성에 PDF 본문 복원(ToUnicode)과 개인 문서 규칙을 
     2종 중 하나가 휴대폰·주민번호여야 막을지(strong)를 비교한다.
 M3.1: 홀드아웃 v1 에서 드러난 빈틈 보완(README 보완 계획 9개 항목). M3 채택 구성에 모두 켠다.
     효과는 보완 전에 등록한 홀드아웃 v2 로 잰다.
+M4.1: 실제 이력(M4) 오탐 두 원인 보완. 한글 경계(left·both) x 원본 바이트(ctx·cs) 2x2, 나머지는 M3.1 그대로.
 """
 from __future__ import annotations
 
@@ -56,6 +57,17 @@ def m31() -> Detector:
     return detect
 
 
+def m41(hangul: str, raw: str) -> Detector:
+    def detect(files: Mapping[str, bytes], changed: Sequence[str], deny: Sequence[str]) -> list[Finding]:
+        pre = decode_all(files, changed, pdf_text=True, normalize=True)
+        return (check_paths(changed, backslash=True) + check_assets(files, changed, "resolve", strip_comments=True)
+                + check_content(files, changed, deny, ip="strict", pre=pre, term="m41", version_ctx=True,
+                                hangul=hangul, raw=raw)
+                + check_personal(files, changed, pre=pre, phone_intl=True))
+    detect.__name__ = f"m41_{hangul}_{raw}"
+    return detect
+
+
 DETECTORS: dict[str, Detector] = {
     **BASELINES,
     "m1_basename": m1("basename"),
@@ -69,6 +81,7 @@ DETECTORS: dict[str, Detector] = {
     "m3_checksum_any2": m3(True, False),
     "m3_checksum_strong": m3(True, True),
     "m31": m31(),
+    **{f"m41_{h}_{r}": m41(h, r) for h in ("left", "both") for r in ("ctx", "cs")},
 }
 
-GATE = DETECTORS["m31"]  # 현재 채택 구성(README 홀드아웃 v2)
+GATE = DETECTORS["m41_left_ctx"]  # 현재 채택 구성(README M4.1)

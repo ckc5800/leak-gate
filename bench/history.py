@@ -9,6 +9,7 @@ pre-commit 훅으로 걸려 있었다면 막혔을지를 본다.
 - 거부 목록은 저장소 밖 파일에서 읽는다(기본 %USERPROFILE%/.leak-gate/denylist.txt). 목록이 비면 용어 규칙은 0이다.
 - 화면에는 걸린 경로를 출력하고(사람이 하나씩 판정), 결과 파일에는 개수와 시간만 남긴다.
   거부 목록 일치는 화면에도 용어를 찍지 않는다.
+- GATE 는 현재 채택 구성이다. M4 결과(results/m4_history.json)는 M3.1 로 잰 것이고, M3.1 과 M4.1 비교는 bench.history_ab 로 한다.
 """
 from __future__ import annotations
 
