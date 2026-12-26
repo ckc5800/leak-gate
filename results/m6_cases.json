@@ -1,0 +1,260 @@
+{
+ "m0": {
+  "leak-gate": {
+   "caught": 27,
+   "positives": 27,
+   "fp": 0,
+   "clean": 22,
+   "per_class": {
+    "path_pollution": [
+     6,
+     6
+    ],
+    "personal_document": [
+     4,
+     4
+    ],
+    "unreferenced_asset": [
+     3,
+     3
+    ],
+    "denylisted_term": [
+     9,
+     9
+    ],
+    "internal_address": [
+     5,
+     5
+    ]
+   }
+  },
+  "gitleaks G0": {
+   "caught": 0,
+   "positives": 27,
+   "fp": 0,
+   "clean": 22,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     4
+    ],
+    "unreferenced_asset": [
+     0,
+     3
+    ],
+    "denylisted_term": [
+     0,
+     9
+    ],
+    "internal_address": [
+     0,
+     5
+    ]
+   }
+  },
+  "gitleaks G1": {
+   "caught": 11,
+   "positives": 27,
+   "fp": 3,
+   "clean": 22,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     4
+    ],
+    "unreferenced_asset": [
+     0,
+     3
+    ],
+    "denylisted_term": [
+     7,
+     9
+    ],
+    "internal_address": [
+     4,
+     5
+    ]
+   }
+  }
+ },
+ "v1": {
+  "leak-gate": {
+   "caught": 37,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     6,
+     6
+    ],
+    "personal_document": [
+     8,
+     8
+    ],
+    "unreferenced_asset": [
+     4,
+     4
+    ],
+    "denylisted_term": [
+     12,
+     12
+    ],
+    "internal_address": [
+     7,
+     7
+    ]
+   }
+  },
+  "gitleaks G0": {
+   "caught": 0,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     0,
+     12
+    ],
+    "internal_address": [
+     0,
+     7
+    ]
+   }
+  },
+  "gitleaks G1": {
+   "caught": 8,
+   "positives": 37,
+   "fp": 2,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     4,
+     12
+    ],
+    "internal_address": [
+     4,
+     7
+    ]
+   }
+  }
+ },
+ "v2": {
+  "leak-gate": {
+   "caught": 24,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     3,
+     6
+    ],
+    "personal_document": [
+     7,
+     8
+    ],
+    "unreferenced_asset": [
+     2,
+     4
+    ],
+    "denylisted_term": [
+     8,
+     12
+    ],
+    "internal_address": [
+     4,
+     7
+    ]
+   }
+  },
+  "gitleaks G0": {
+   "caught": 2,
+   "positives": 37,
+   "fp": 0,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     1,
+     12
+    ],
+    "internal_address": [
+     1,
+     7
+    ]
+   }
+  },
+  "gitleaks G1": {
+   "caught": 8,
+   "positives": 37,
+   "fp": 3,
+   "clean": 10,
+   "per_class": {
+    "path_pollution": [
+     0,
+     6
+    ],
+    "personal_document": [
+     0,
+     8
+    ],
+    "unreferenced_asset": [
+     0,
+     4
+    ],
+    "denylisted_term": [
+     5,
+     12
+    ],
+    "internal_address": [
+     3,
+     7
+    ]
+   }
+  }
+ }
+}
